@@ -55,47 +55,89 @@ async function main() {
 
   console.log('✅ Verified 3 Staff Accounts (Owner, Manager, Receptionist)');
 
-  // 2. Ensure Master Package Catalog exists with correct 3 Tiers
-  const semiPkg = await prisma.package.findFirst({ where: { serviceType: 'SEMI_PRIVATE' } });
-  if (!semiPkg) {
-    await prisma.package.create({
-      data: {
-        name: 'Semi-Private Clinical Package (1:4)',
-        serviceType: 'SEMI_PRIVATE',
-        sessionCount: 12,
-        price: 12000,
-        validityDays: 60,
-        active: true,
-      },
-    });
+  // 2. Ensure Master Package Catalog exists with the 5 approved commercial categories (7 Tiers, GST Inclusive)
+  const masterCatalog = [
+    {
+      name: 'Annual Membership (12 Months)',
+      serviceType: 'ANNUAL_MEMBERSHIP',
+      sessionCount: 0,
+      price: 17500,
+      validityDays: 365,
+    },
+    {
+      name: 'Semi-Private Training (12 Sessions)',
+      serviceType: 'SEMI_PRIVATE',
+      sessionCount: 12,
+      price: 8000,
+      validityDays: 60,
+    },
+    {
+      name: 'Semi-Private Training (20 Sessions)',
+      serviceType: 'SEMI_PRIVATE',
+      sessionCount: 20,
+      price: 12000,
+      validityDays: 90,
+    },
+    {
+      name: 'One-on-One Personal Training (12 Sessions)',
+      serviceType: 'PREMIUM',
+      sessionCount: 12,
+      price: 12000,
+      validityDays: 60,
+    },
+    {
+      name: 'One-on-One Personal Training (20 Sessions)',
+      serviceType: 'PREMIUM',
+      sessionCount: 20,
+      price: 18000,
+      validityDays: 90,
+    },
+    {
+      name: 'Senior Citizens Group Program (2 Sessions/Week)',
+      serviceType: 'SENIOR_CITIZENS',
+      sessionCount: 8,
+      price: 6000,
+      validityDays: 30,
+    },
+    {
+      name: "Women's Group Program (3 Sessions/Week)",
+      serviceType: 'WOMENS_GROUP',
+      sessionCount: 12,
+      price: 7500,
+      validityDays: 30,
+    },
+  ];
+
+  // Remove obsolete packages with no enrolled clientPackages
+  const obsoletePackages = await prisma.package.findMany({
+    where: {
+      OR: [
+        { serviceType: 'LUXURY' },
+        { price: { in: [24000, 42000, 46000, 48000] } },
+      ],
+    },
+    include: { _count: { select: { clientPackages: true } } },
+  });
+  for (const oldPkg of obsoletePackages) {
+    if (oldPkg._count.clientPackages === 0) {
+      await prisma.package.delete({ where: { id: oldPkg.id } });
+    }
   }
 
-  const premPkg = await prisma.package.findFirst({ where: { serviceType: 'PREMIUM' } });
-  if (!premPkg) {
-    await prisma.package.create({
-      data: {
-        name: 'Premium 1:1 Medical Fitness',
-        serviceType: 'PREMIUM',
-        sessionCount: 12,
-        price: 12000,
-        validityDays: 60,
-        active: true,
-      },
+  for (const item of masterCatalog) {
+    const existing = await prisma.package.findFirst({
+      where: { serviceType: item.serviceType, sessionCount: item.sessionCount },
     });
-  }
-
-  const luxPkg = await prisma.package.findFirst({ where: { serviceType: 'LUXURY' } });
-  if (!luxPkg) {
-    await prisma.package.create({
-      data: {
-        name: 'Luxury Concierge Rehab & Wellness',
-        serviceType: 'LUXURY',
-        sessionCount: 12,
-        price: 46000,
-        validityDays: 60,
-        active: true,
-      },
-    });
+    if (existing) {
+      await prisma.package.update({
+        where: { id: existing.id },
+        data: { ...item, active: true },
+      });
+    } else {
+      await prisma.package.create({
+        data: { ...item, active: true },
+      });
+    }
   }
 
   // 3. Ensure Specialists exist

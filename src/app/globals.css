@@ -25,6 +25,15 @@
   --radius: 0.5rem;
 }
 
+input, textarea, select {
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+img {
+  -webkit-user-drag: none;
+}
+
 body {
   background-color: #0A0F1D;
   color: #F8FAFC;

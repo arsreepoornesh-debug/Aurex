@@ -56,6 +56,9 @@ export default function ReportsPage() {
     csvContent += `Financials,Net Collections,${data.financialMetrics?.netRevenue}\r\n`;
     csvContent += `Financials,Pending Receivables,${data.financialMetrics?.totalPendingBalance}\r\n`;
     csvContent += `CRM,Conversion Rate,${data.leadMetrics?.conversionRate}%\r\n`;
+    (data.packageBreakdown || []).forEach((pkg: any) => {
+      csvContent += `Package Category,${pkg.label} (${pkg.priceDisplay} GST Incl.),Enrolled: ${pkg.enrolledCount} | Collected: ${pkg.collectedRevenue} | Pending: ${pkg.pendingBalance}\r\n`;
+    });
 
     const encodedUri = encodeURI(csvContent);
     const link = document.createElement('a');
@@ -155,6 +158,39 @@ export default function ReportsPage() {
                 <p className="text-[11px] text-slate-400 mt-1">
                   {data?.leadMetrics?.convertedLeads} / {data?.leadMetrics?.totalLeads} Converted
                 </p>
+              </div>
+            </div>
+
+            {/* Section: Package Category Summary (GST Inclusive) */}
+            <div className="clinical-card p-6 space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <h2 className="text-sm font-black text-white uppercase tracking-wider flex items-center gap-2">
+                  <Layers className="w-4 h-4 text-emerald-400" />
+                  Package Category Revenue &amp; Enrollment Summary (GST Inclusive)
+                </h2>
+                <span className="text-[11px] font-bold text-emerald-400 bg-emerald-500/10 border border-emerald-500/30 px-2.5 py-0.5 rounded-full">
+                  5 Approved Commercial Categories
+                </span>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-5 gap-3">
+                {(data?.packageBreakdown || []).map((cat: any) => (
+                  <div key={cat.category} className="p-4 rounded-xl bg-[#0E1524] border border-[#1F2C42] space-y-2">
+                    <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                      {cat.label}
+                    </div>
+                    <div className="text-sm font-black text-white font-mono">{cat.priceDisplay}</div>
+                    <div className="text-[11px] text-emerald-400 font-bold">
+                      Collected: {formatCurrency(cat.collectedRevenue)}
+                    </div>
+                    <div className="flex items-center justify-between text-[10px] text-slate-400 pt-1 border-t border-slate-800">
+                      <span>{cat.activeCount} Active / {cat.enrolledCount} Total</span>
+                      {cat.pendingBalance > 0 && (
+                        <span className="text-rose-400 font-bold">Due: {formatCurrency(cat.pendingBalance)}</span>
+                      )}
+                    </div>
+                  </div>
+                ))}
               </div>
             </div>
 

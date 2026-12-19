@@ -51,6 +51,7 @@ import {
 } from 'lucide-react';
 import { Header } from '@/components/layout/Header';
 import { formatCurrency, formatDate, formatDateTime, getServiceMaxCapacity } from '@/lib/utils';
+import { getServiceDisplayName } from '@/lib/packages';
 import { canViewRevenue } from '@/lib/rbac';
 import { ReceptionistExpensesWidget } from '@/components/dashboard/ReceptionistExpensesWidget';
 
@@ -143,7 +144,7 @@ export default function DashboardPage() {
       setData(dashData);
       setAllClients(Array.isArray(clientsData) ? clientsData : []);
       setAllSpecialists(Array.isArray(specsData) ? specsData : []);
-      setAllPackages(Array.isArray(pkgsData) ? pkgsData : []);
+      setAllPackages(Array.isArray(pkgsData) ? pkgsData : (pkgsData?.packages || []));
     } catch (err) {
       console.error('Failed to load dashboard:', err);
       setError('Failed to load dashboard data');
@@ -387,10 +388,16 @@ export default function DashboardPage() {
                   className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
                     session.serviceType === 'PREMIUM'
                       ? 'bg-amber-50 text-amber-800 border border-amber-200'
+                      : session.serviceType === 'SENIOR_CITIZENS'
+                      ? 'bg-blue-50 text-blue-800 border border-blue-200'
+                      : session.serviceType === 'WOMENS_GROUP'
+                      ? 'bg-pink-50 text-pink-800 border border-pink-200'
+                      : session.serviceType === 'ANNUAL_MEMBERSHIP'
+                      ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
                       : 'bg-purple-50 text-purple-800 border border-purple-200'
                   }`}
                 >
-                  {session.serviceType === 'PREMIUM' ? 'Premium 1:1' : 'Semi-Private'}
+                  {getServiceDisplayName(session.serviceType)}
                 </span>
               </div>
               <h4 className="text-xs font-bold text-slate-800 mt-1.5">{session.title}</h4>
@@ -754,7 +761,7 @@ export default function DashboardPage() {
                   <div className="w-10 h-10 rounded-full bg-amber-500 text-white flex items-center justify-center shadow-xs">
                     <Award className="w-5 h-5" />
                   </div>
-                  <span className="text-xs text-slate-500 font-medium text-right">Premium Collection</span>
+                  <span className="text-xs text-slate-500 font-medium text-right">One-on-One PT Collection</span>
                 </div>
                 <div className="text-[28px] font-bold text-slate-900 tracking-tight mt-2">
                   {loading ? '—' : formatCurrency(stats.premiumCollection)}
@@ -849,7 +856,7 @@ export default function DashboardPage() {
                 <div className="w-10 h-10 rounded-full bg-emerald-500 text-white flex items-center justify-center shadow-xs">
                   <Sliders className="w-5 h-5" />
                 </div>
-                <span className="text-xs text-slate-500 font-medium text-right">Premium Booked</span>
+                <span className="text-xs text-slate-500 font-medium text-right">One-on-One PT Booked</span>
               </div>
               <div className="text-[28px] font-bold text-slate-900 tracking-tight mt-2">
                 {loading ? '—' : stats.premiumBooked ?? 0}
@@ -1017,7 +1024,7 @@ export default function DashboardPage() {
               <div>
                 <h3 className="text-sm font-extrabold text-slate-900">Billing & Payments Overview</h3>
                 <p className="text-xs text-slate-400">
-                  Active fully paid accounts, pending balances, and private vs semi-private collections
+                  Active paid accounts, pending dues &amp; GST-inclusive collections across all 5 clinical categories
                 </p>
               </div>
             </div>
@@ -1075,11 +1082,11 @@ export default function DashboardPage() {
               className="p-3.5 rounded-xl bg-amber-50/70 border border-amber-200/60 hover:border-amber-400 transition flex items-center justify-between group"
             >
               <div>
-                <span className="text-[11px] font-bold text-amber-800 uppercase tracking-wider block">Private Clients (1:1)</span>
+                <span className="text-[11px] font-bold text-amber-800 uppercase tracking-wider block">One-on-One PT (1:1)</span>
                 <div className="text-xl font-black text-amber-900 mt-0.5">
-                  1:1 Medical Fitness
+                  ₹12k / ₹18k
                 </div>
-                <span className="text-[10px] text-amber-700 font-semibold">Premium Individual Coaching</span>
+                <span className="text-[10px] text-amber-700 font-semibold">12 &amp; 20 Sessions • GST Incl.</span>
               </div>
               <Sparkles className="w-6 h-6 text-amber-500 group-hover:scale-110 transition-transform" />
             </Link>
@@ -1091,9 +1098,9 @@ export default function DashboardPage() {
               <div>
                 <span className="text-[11px] font-bold text-purple-800 uppercase tracking-wider block">Semi-Private (1:4)</span>
                 <div className="text-xl font-black text-purple-900 mt-0.5">
-                  1:4 Clinical Rehab
+                  ₹8k / ₹12k
                 </div>
-                <span className="text-[10px] text-purple-700 font-semibold">Small Group Spine & Joint</span>
+                <span className="text-[10px] text-purple-700 font-semibold">12 &amp; 20 Sessions • GST Incl.</span>
               </div>
               <Layers className="w-6 h-6 text-purple-500 group-hover:scale-110 transition-transform" />
             </Link>
@@ -1101,7 +1108,7 @@ export default function DashboardPage() {
         </div>
 
         {/* ========================================================================= */}
-        {/* 4B. PACKAGES & ENROLLED CLIENTS HUB (PRIVATE, SEMI-PRIVATE, GROUP, ONLINE) */}
+        {/* 4B. PACKAGES & ENROLLED CLIENTS HUB (ALL 5 COMMERCIAL CATEGORIES)         */}
         {/* ========================================================================= */}
         <div className="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 space-y-4">
           <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-3 pb-3 border-b border-slate-100">
@@ -1110,9 +1117,9 @@ export default function DashboardPage() {
                 <Package className="w-4 h-4" />
               </div>
               <div>
-                <h3 className="text-sm font-extrabold text-slate-900">Clinical Packages Hub</h3>
+                <h3 className="text-sm font-extrabold text-slate-900">Clinical Packages Hub (GST Inclusive)</h3>
                 <p className="text-xs text-slate-400">
-                  Manage Private, Semi-Private, Group, and Online client packages with respective enrollments
+                  Annual Membership, Semi-Private, One-on-One PT, Senior Citizens Group &amp; Women&apos;s Group
                 </p>
               </div>
             </div>
@@ -1121,58 +1128,85 @@ export default function DashboardPage() {
               href="/dashboard/packages"
               className="px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition flex items-center gap-1.5 shadow-sm"
             >
-              <span>Explore All 4 Categories</span>
+              <span>Manage All 5 Categories</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
             <Link
-              href="/dashboard/packages"
-              className="p-4 rounded-xl border border-slate-200/80 bg-slate-50/50 hover:bg-white hover:border-amber-400 transition"
-            >
-              <div className="flex items-center justify-between mb-1.5">
-                <span className="text-xs font-bold text-amber-700 uppercase">1:1 Private</span>
-                <Sparkles className="w-4 h-4 text-amber-500" />
-              </div>
-              <div className="text-sm font-extrabold text-slate-900">Private Packages</div>
-              <p className="text-[11px] text-slate-400 mt-0.5">Individual post-rehab & medical fitness clients</p>
-            </Link>
-
-            <Link
-              href="/dashboard/packages"
-              className="p-4 rounded-xl border border-slate-200/80 bg-slate-50/50 hover:bg-white hover:border-purple-400 transition"
-            >
-              <div className="flex items-center justify-between mb-1.5">
-                <span className="text-xs font-bold text-purple-700 uppercase">1:4 Clinical</span>
-                <Layers className="w-4 h-4 text-purple-500" />
-              </div>
-              <div className="text-sm font-extrabold text-slate-900">Semi-Private</div>
-              <p className="text-[11px] text-slate-400 mt-0.5">Small group spine & joint stability clients</p>
-            </Link>
-
-            <Link
-              href="/dashboard/packages"
+              href="/dashboard/packages/annual-membership"
               className="p-4 rounded-xl border border-slate-200/80 bg-slate-50/50 hover:bg-white hover:border-emerald-400 transition"
             >
               <div className="flex items-center justify-between mb-1.5">
-                <span className="text-xs font-bold text-emerald-700 uppercase">Group</span>
-                <Users className="w-4 h-4 text-emerald-500" />
+                <span className="text-[11px] font-bold text-emerald-700 uppercase">Annual</span>
+                <Award className="w-4 h-4 text-emerald-500" />
               </div>
-              <div className="text-sm font-extrabold text-slate-900">Group Sessions</div>
-              <p className="text-[11px] text-slate-400 mt-0.5">Mobility, functional conditioning & movement</p>
+              <div className="text-sm font-extrabold text-slate-900">Annual Membership</div>
+              <div className="text-xs font-mono font-black text-emerald-700 mt-1">₹17,500</div>
+              <p className="text-[11px] text-slate-400 mt-0.5">
+                12 Months • {stats.packageCounts?.ANNUAL_MEMBERSHIP ?? 0} Active
+              </p>
             </Link>
 
             <Link
-              href="/dashboard/packages"
+              href="/dashboard/packages/semi-private"
+              className="p-4 rounded-xl border border-slate-200/80 bg-slate-50/50 hover:bg-white hover:border-purple-400 transition"
+            >
+              <div className="flex items-center justify-between mb-1.5">
+                <span className="text-[11px] font-bold text-purple-700 uppercase">1:4 Clinical</span>
+                <Layers className="w-4 h-4 text-purple-500" />
+              </div>
+              <div className="text-sm font-extrabold text-slate-900">Semi-Private Training</div>
+              <div className="text-xs font-mono font-black text-purple-700 mt-1">₹8,000 / ₹12,000</div>
+              <p className="text-[11px] text-slate-400 mt-0.5">
+                12 &amp; 20 Sessions • {stats.packageCounts?.SEMI_PRIVATE ?? 0} Active
+              </p>
+            </Link>
+
+            <Link
+              href="/dashboard/packages/premium"
+              className="p-4 rounded-xl border border-slate-200/80 bg-slate-50/50 hover:bg-white hover:border-amber-400 transition"
+            >
+              <div className="flex items-center justify-between mb-1.5">
+                <span className="text-[11px] font-bold text-amber-700 uppercase">1:1 Personal</span>
+                <Sparkles className="w-4 h-4 text-amber-500" />
+              </div>
+              <div className="text-sm font-extrabold text-slate-900">One-on-One PT</div>
+              <div className="text-xs font-mono font-black text-amber-700 mt-1">₹12,000 / ₹18,000</div>
+              <p className="text-[11px] text-slate-400 mt-0.5">
+                12 &amp; 20 Sessions • {stats.packageCounts?.PREMIUM ?? 0} Active
+              </p>
+            </Link>
+
+            <Link
+              href="/dashboard/packages/senior-citizens"
               className="p-4 rounded-xl border border-slate-200/80 bg-slate-50/50 hover:bg-white hover:border-blue-400 transition"
             >
               <div className="flex items-center justify-between mb-1.5">
-                <span className="text-xs font-bold text-blue-700 uppercase">Online / Virtual</span>
-                <Award className="w-4 h-4 text-blue-500" />
+                <span className="text-[11px] font-bold text-blue-700 uppercase">Senior Group</span>
+                <Users className="w-4 h-4 text-blue-500" />
               </div>
-              <div className="text-sm font-extrabold text-slate-900">Online Clients</div>
-              <p className="text-[11px] text-slate-400 mt-0.5">Remote tele-rehab & corrective exercise clients</p>
+              <div className="text-sm font-extrabold text-slate-900">Senior Citizens</div>
+              <div className="text-xs font-mono font-black text-blue-700 mt-1">₹6,000</div>
+              <p className="text-[11px] text-slate-400 mt-0.5">
+                2 Sessions/Wk • {stats.packageCounts?.SENIOR_CITIZENS ?? 0} Active
+              </p>
+            </Link>
+
+            <Link
+              href="/dashboard/packages/womens-group"
+              className="p-4 rounded-xl border border-slate-200/80 bg-slate-50/50 hover:bg-white hover:border-pink-400 transition"
+            >
+              <div className="flex items-center justify-between mb-1.5">
+                <span className="text-[11px] font-bold text-pink-700 uppercase">Women&apos;s Group</span>
+                <Users className="w-4 h-4 text-pink-500" />
+              </div>
+              <div className="text-sm font-extrabold text-slate-900">Women&apos;s Program</div>
+              <div className="text-xs font-mono font-black text-pink-700 mt-1">₹7,500</div>
+              <p className="text-[11px] text-slate-400 mt-0.5">
+                3 Sessions/Wk • {stats.packageCounts?.WOMENS_GROUP ?? 0} Active
+              </p>
             </Link>
           </div>
         </div>
@@ -1507,12 +1541,14 @@ export default function DashboardPage() {
                   onChange={(e) => {
                     const cId = e.target.value;
                     const cObj = allClients.find((c) => c.id === cId);
-                    const activePkg = cObj?.packages?.find((p: any) => p.status === 'ACTIVE');
+                    const activePkg = cObj?.packages?.find((p: any) => p.status === 'ACTIVE') || cObj?.packages?.[0];
+                    const due = activePkg?.balanceRemaining > 0 ? activePkg.balanceRemaining : (activePkg?.packageAmount || activePkg?.pricePaid || '');
                     setPaymentForm({
                       ...paymentForm,
                       clientId: cId,
                       clientPackageId: activePkg?.id || '',
-                      amount: activePkg ? String(activePkg.pricePaid || '') : '',
+                      amount: due !== '' ? String(due) : '',
+                      notes: activePkg ? `Installment payment (GST Inclusive) for ${activePkg.name}` : '',
                     });
                   }}
                   required
@@ -1527,6 +1563,41 @@ export default function DashboardPage() {
                 </select>
               </div>
 
+              {(() => {
+                const cObj = allClients.find((c) => c.id === paymentForm.clientId);
+                const linkedPkg = cObj?.packages?.find((p: any) => p.id === paymentForm.clientPackageId) || cObj?.packages?.[0];
+                if (!paymentForm.clientId) return null;
+                if (!linkedPkg) {
+                  return (
+                    <div className="p-2.5 rounded-lg bg-amber-50 border border-amber-200 text-[11px] text-amber-800">
+                      No enrolled package found for this client. Enroll them in Clinical Packages first.
+                    </div>
+                  );
+                }
+                const curBal = linkedPkg.balanceRemaining ?? 0;
+                const newBal = Math.max(0, curBal - (Number(paymentForm.amount) || 0));
+                return (
+                  <div className="p-3 rounded-lg bg-slate-50 border border-slate-200 text-[11px] space-y-1">
+                    <div className="flex justify-between">
+                      <span className="text-slate-500">Linked Package:</span>
+                      <span className="font-bold text-slate-900">{linkedPkg.name}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-slate-500">Total (GST Incl.) / Paid:</span>
+                      <span className="font-semibold text-slate-800">
+                        {formatCurrency(linkedPkg.packageAmount)} / {formatCurrency(linkedPkg.amountPaid)}
+                      </span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-slate-500">Current Due → New Balance:</span>
+                      <span className="font-bold text-rose-600">
+                        {formatCurrency(curBal)} → {formatCurrency(newBal)}
+                      </span>
+                    </div>
+                  </div>
+                );
+              })()}
+
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
@@ -1537,7 +1608,7 @@ export default function DashboardPage() {
                     required
                     value={paymentForm.amount}
                     onChange={(e) => setPaymentForm({ ...paymentForm, amount: e.target.value })}
-                    placeholder="e.g. 24000"
+                    placeholder="e.g. 8000"
                     className="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs text-slate-900 focus:ring-2 focus:ring-purple-500 focus:outline-hidden"
                   />
                 </div>

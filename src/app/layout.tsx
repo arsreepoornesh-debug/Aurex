@@ -1,20 +1,27 @@
 import type { Metadata } from 'next';
 import './globals.css';
 import { AuthProvider } from '@/components/providers/AuthProvider';
+import { ContentProtection } from '@/components/security/ContentProtection';
 
 export const metadata: Metadata = {
   title: 'AUREX Clinical Exercise Management System | Admin',
   description: 'Private Clinical Exercise & Medical Fitness Administration Platform',
   applicationName: 'AUREX',
   manifest: '/manifest.json',
+  robots: {
+    index: false,
+    follow: false,
+    nocache: true,
+  },
   icons: {
     icon: [
-      { url: '/Aurex%20logo%201.png', type: 'image/png' },
+      { url: '/icon-192.png', sizes: '192x192', type: 'image/png' },
+      { url: '/icon-512.png', sizes: '512x512', type: 'image/png' },
     ],
     apple: [
-      { url: '/Aurex%20logo%201.png', type: 'image/png' },
+      { url: '/icon-180.png', sizes: '180x180', type: 'image/png' },
     ],
-    shortcut: '/Aurex%20logo%201.png',
+    shortcut: '/icon-192.png',
   },
   appleWebApp: {
     capable: true,
@@ -39,9 +46,10 @@ export default function RootLayout({
   return (
     <html lang="en" className="dark">
       <head>
-        <link rel="icon" href="/Aurex%20logo%201.png" type="image/png" />
-        <link rel="apple-touch-icon" href="/Aurex%20logo%201.png" />
+        <link rel="icon" href="/icon-192.png" sizes="192x192" type="image/png" />
+        <link rel="apple-touch-icon" sizes="180x180" href="/icon-180.png" />
         <link rel="manifest" href="/manifest.json" />
+        <meta name="robots" content="noindex, nofollow, noarchive, nosnippet" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
         <meta name="apple-mobile-web-app-title" content="AUREX" />
@@ -59,7 +67,8 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className="min-h-screen bg-[#0A0F1D] text-slate-100 antialiased selection:bg-emerald-500 selection:text-white">
+      <body className="min-h-screen bg-[#0A0F1D] text-slate-100 antialiased selection:bg-emerald-500 selection:text-white select-none">
+        <ContentProtection />
         <AuthProvider>{children}</AuthProvider>
       </body>
     </html>

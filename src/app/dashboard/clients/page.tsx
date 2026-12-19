@@ -197,7 +197,11 @@ export default function ClientsPage() {
       (c.email && c.email.toLowerCase().includes(searchTerm.toLowerCase()));
     const matchesGender = genderFilter === 'ALL' || c.gender === genderFilter;
     const matchesStatus = statusFilter === 'ALL' || c.status === statusFilter;
-    return matchesSearch && matchesGender && matchesStatus;
+    const matchesPackage =
+      packageFilter === 'ALL' ||
+      c.category === packageFilter ||
+      c.packages?.[0]?.serviceType === packageFilter;
+    return matchesSearch && matchesGender && matchesStatus && matchesPackage;
   });
 
   const totalPages = Math.ceil(filteredClients.length / showLimit) || 1;
@@ -296,8 +300,11 @@ export default function ClientsPage() {
               className="w-full bg-white/10 border border-white/20 rounded px-2.5 py-1 text-white text-xs outline-none focus:bg-white/20"
             >
               <option value="ALL" className="text-slate-900">—All Packages—</option>
-              <option value="SEMI_PRIVATE" className="text-slate-900">Semi-Private Packages</option>
-              <option value="PREMIUM" className="text-slate-900">Premium Packages</option>
+              <option value="ANNUAL_MEMBERSHIP" className="text-slate-900">Annual Membership (₹17,500)</option>
+              <option value="SEMI_PRIVATE" className="text-slate-900">Semi-Private Training (₹8k / ₹12k)</option>
+              <option value="PREMIUM" className="text-slate-900">One-on-One Personal Training (₹12k / ₹18k)</option>
+              <option value="SENIOR_CITIZENS" className="text-slate-900">Senior Citizens Group (₹6,000)</option>
+              <option value="WOMENS_GROUP" className="text-slate-900">Women&apos;s Group Program (₹7,500)</option>
             </select>
           </div>
 
@@ -816,14 +823,16 @@ export default function ClientsPage() {
                 </div>
               </div>
 
-              {/* Client Category — Semi-Private / Premium / Luxury */}
+              {/* Client Category — All 5 Approved Commercial Categories */}
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">Client Category *</label>
-                <div className="grid grid-cols-3 gap-2">
+                <label className="block text-xs font-bold text-slate-700 mb-1">Client Program Category (GST Inclusive) *</label>
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                   {[
-                    { value: 'SEMI_PRIVATE', label: 'Semi-Private', price: '₹12,000', color: 'purple' },
-                    { value: 'PREMIUM', label: 'Premium 1:1', price: '₹12,000', color: 'amber' },
-                    { value: 'LUXURY', label: 'Luxury', price: '₹46,000', color: 'rose' },
+                    { value: 'ANNUAL_MEMBERSHIP', label: 'Annual Membership', price: '₹17,500 • 12 Mo', color: 'emerald' },
+                    { value: 'SEMI_PRIVATE', label: 'Semi-Private', price: '₹8,000 / ₹12,000', color: 'purple' },
+                    { value: 'PREMIUM', label: 'One-on-One PT', price: '₹12,000 / ₹18,000', color: 'amber' },
+                    { value: 'SENIOR_CITIZENS', label: 'Senior Citizens', price: '₹6,000 • 2/Wk', color: 'blue' },
+                    { value: 'WOMENS_GROUP', label: "Women's Group", price: '₹7,500 • 3/Wk', color: 'pink' },
                   ].map((cat) => (
                     <button
                       key={cat.value}
@@ -831,17 +840,29 @@ export default function ClientsPage() {
                       onClick={() => setClientForm({ ...clientForm, category: cat.value })}
                       className={`p-2.5 rounded-lg border-2 text-left transition-all ${
                         clientForm.category === cat.value
-                          ? cat.color === 'purple'
+                          ? cat.color === 'emerald'
+                            ? 'border-emerald-500 bg-emerald-50'
+                            : cat.color === 'purple'
                             ? 'border-purple-500 bg-purple-50'
                             : cat.color === 'amber'
                             ? 'border-amber-500 bg-amber-50'
-                            : 'border-rose-500 bg-rose-50'
+                            : cat.color === 'blue'
+                            ? 'border-blue-500 bg-blue-50'
+                            : 'border-pink-500 bg-pink-50'
                           : 'border-slate-200 bg-white hover:border-slate-300'
                       }`}
                     >
                       <div className={`text-[10px] font-black uppercase tracking-wide ${
                         clientForm.category === cat.value
-                          ? cat.color === 'purple' ? 'text-purple-700' : cat.color === 'amber' ? 'text-amber-700' : 'text-rose-700'
+                          ? cat.color === 'emerald'
+                            ? 'text-emerald-700'
+                            : cat.color === 'purple'
+                            ? 'text-purple-700'
+                            : cat.color === 'amber'
+                            ? 'text-amber-700'
+                            : cat.color === 'blue'
+                            ? 'text-blue-700'
+                            : 'text-pink-700'
                           : 'text-slate-500'
                       }`}>{cat.label}</div>
                       <div className="text-xs font-bold text-slate-900 mt-0.5">{cat.price}</div>

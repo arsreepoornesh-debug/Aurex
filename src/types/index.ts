@@ -10,7 +10,14 @@ export type ClientStatus =
   | 'EXPIRED'
   | 'COMPLETED';
 
-export type ServiceType = 'SEMI_PRIVATE' | 'PREMIUM' | 'ASSESSMENT' | 'CONSULTATION';
+export type ServiceType =
+  | 'ANNUAL_MEMBERSHIP'
+  | 'SEMI_PRIVATE'
+  | 'PREMIUM'
+  | 'SENIOR_CITIZENS'
+  | 'WOMENS_GROUP'
+  | 'ASSESSMENT'
+  | 'CONSULTATION';
 
 export type BookingStatus = 'CONFIRMED' | 'CANCELLED' | 'RESCHEDULED' | 'COMPLETED';
 

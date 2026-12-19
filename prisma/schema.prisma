@@ -62,7 +62,7 @@ model Client {
   registrationDate      DateTime        @default(now())
   referralSource        String          @default("Walk-in") // Instagram, Facebook, WhatsApp, Website, Google, Referral, Walk-in, Other
   status                String          @default("ACTIVE") // LEAD, CONSULTATION, ASSESSMENT_BOOKED, ACTIVE, INACTIVE, ON_HOLD, EXPIRED, COMPLETED
-  category              String          @default("SEMI_PRIVATE") // SEMI_PRIVATE, PREMIUM, LUXURY
+  category              String          @default("SEMI_PRIVATE") // ANNUAL_MEMBERSHIP, SEMI_PRIVATE, PREMIUM, SENIOR_CITIZENS, WOMENS_GROUP
   slotBookingDate       DateTime?       // Preferred slot start date selected during registration
   assignedSpecialistId  String?
   assignedSpecialist    Specialist?     @relation(fields: [assignedSpecialistId], references: [id])
@@ -90,7 +90,7 @@ model Client {
 model Package {
   id           String          @id @default(cuid())
   name         String
-  serviceType  String          @default("SEMI_PRIVATE") // SEMI_PRIVATE, PREMIUM, LUXURY, ASSESSMENT, CONSULTATION
+  serviceType  String          @default("SEMI_PRIVATE") // ANNUAL_MEMBERSHIP, SEMI_PRIVATE, PREMIUM, SENIOR_CITIZENS, WOMENS_GROUP, ASSESSMENT, CONSULTATION
   sessionCount Int             @default(12)
   price        Float           @default(0.0)
   validityDays Int             @default(60)
@@ -108,7 +108,7 @@ model ClientPackage {
   packageId         String?
   package           Package?        @relation(fields: [packageId], references: [id])
   name              String
-  serviceType       String          @default("SEMI_PRIVATE") // SEMI_PRIVATE, PREMIUM, LUXURY, ASSESSMENT, CONSULTATION
+  serviceType       String          @default("SEMI_PRIVATE") // ANNUAL_MEMBERSHIP, SEMI_PRIVATE, PREMIUM, SENIOR_CITIZENS, WOMENS_GROUP, ASSESSMENT, CONSULTATION
   totalSessions     Int             @default(12)
   sessionsUsed      Int             @default(0)
   sessionsRemaining Int             @default(12)
@@ -178,7 +178,8 @@ model Attendance {
   session         Session   @relation(fields: [sessionId], references: [id], onDelete: Cascade)
   clientId        String
   client          Client    @relation(fields: [clientId], references: [id], onDelete: Cascade)
-  status          String    @default("PENDING") // PENDING, PRESENT, ABSENT, CANCELLED, RESCHEDULED, NO_SHOW
+  status          String    @default("PENDING") // PENDING, PRESENT, LATE_ARRIVAL, ABSENT, CANCELLED, RESCHEDULED, NO_SHOW
+  sessionDeducted Boolean   @default(false)
   markedAt        DateTime  @default(now())
   markedByUserId  String?
   markedByUser    User?     @relation(fields: [markedByUserId], references: [id])

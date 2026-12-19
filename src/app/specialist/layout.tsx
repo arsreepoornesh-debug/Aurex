@@ -15,7 +15,7 @@ export default function SpecialistLayout({ children }: { children: React.ReactNo
         <div className="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <img
-              src="/Aurex%20logo%201.png"
+              src="/aurex-logo.jpg"
               alt="AUREX Logo"
               className="w-9 h-9 object-contain rounded-xl shrink-0"
             />

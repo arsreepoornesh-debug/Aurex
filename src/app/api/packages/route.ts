@@ -63,20 +63,23 @@ export async function POST(req: NextRequest) {
     const body = await req.json();
     const { name, serviceType, sessionCount, price, validityDays, active } = body;
 
-    if (!name || !sessionCount) {
+    if (!name || sessionCount === undefined || sessionCount === null || sessionCount === '') {
       return NextResponse.json(
         { error: 'Package name and session count are required' },
         { status: 400 }
       );
     }
 
+    const parsedSessions = Number(sessionCount);
+    const resolvedValidity = Number(validityDays) || (serviceType === 'ANNUAL_MEMBERSHIP' ? 365 : 60);
+
     const newPackage = await prisma.package.create({
       data: {
         name,
         serviceType: serviceType || 'SEMI_PRIVATE',
-        sessionCount: Number(sessionCount),
+        sessionCount: isNaN(parsedSessions) ? 12 : parsedSessions,
         price: Number(price) || 0,
-        validityDays: Number(validityDays) || 60,
+        validityDays: resolvedValidity,
         active: active !== undefined ? active : true,
       },
     });
@@ -85,5 +88,43 @@ export async function POST(req: NextRequest) {
   } catch (err: any) {
     console.error('Error creating package:', err);
     return NextResponse.json({ error: 'Failed to create package' }, { status: 500 });
+  }
+}
+
+export async function PATCH(req: NextRequest) {
+  try {
+    const session = await getServerSession(authOptions);
+    const userRole = (session?.user as any)?.role;
+
+    if (!canManageMasterPackages(userRole)) {
+      return NextResponse.json(
+        { error: 'Forbidden: Receptionist cannot edit master package pricing' },
+        { status: 403 }
+      );
+    }
+
+    const body = await req.json();
+    const { id, name, serviceType, sessionCount, price, validityDays, active } = body;
+
+    if (!id) {
+      return NextResponse.json({ error: 'Package ID is required' }, { status: 400 });
+    }
+
+    const updated = await prisma.package.update({
+      where: { id },
+      data: {
+        ...(name !== undefined && { name }),
+        ...(serviceType !== undefined && { serviceType }),
+        ...(sessionCount !== undefined && { sessionCount: Number(sessionCount) }),
+        ...(price !== undefined && { price: Number(price) }),
+        ...(validityDays !== undefined && { validityDays: Number(validityDays) }),
+        ...(active !== undefined && { active: Boolean(active) }),
+      },
+    });
+
+    return NextResponse.json(updated);
+  } catch (err: any) {
+    console.error('Error updating package:', err);
+    return NextResponse.json({ error: 'Failed to update package' }, { status: 500 });
   }
 }

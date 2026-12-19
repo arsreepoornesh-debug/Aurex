@@ -153,8 +153,13 @@ export async function GET(req: NextRequest) {
       }),
     ]);
 
-    // 5. Bookings Count (Semi-Private vs Premium)
-    const [semiPrivateBookedCount, premiumBookedCount] = await Promise.all([
+    // 5. Bookings Count by Category
+    const [
+      semiPrivateBookedCount,
+      premiumBookedCount,
+      seniorCitizensBookedCount,
+      womensGroupBookedCount,
+    ] = await Promise.all([
       prisma.booking.count({
         where: {
           session: {
@@ -179,7 +184,69 @@ export async function GET(req: NextRequest) {
           status: 'CONFIRMED',
         },
       }),
+      prisma.booking.count({
+        where: {
+          session: {
+            serviceType: 'SENIOR_CITIZENS',
+            date: {
+              gte: filterStart,
+              lte: filterEnd,
+            },
+          },
+          status: 'CONFIRMED',
+        },
+      }),
+      prisma.booking.count({
+        where: {
+          session: {
+            serviceType: 'WOMENS_GROUP',
+            date: {
+              gte: filterStart,
+              lte: filterEnd,
+            },
+          },
+          status: 'CONFIRMED',
+        },
+      }),
     ]);
+
+    // 5B. Active Package Breakdown & Renewal Alerts
+    const [activeClientPackages, pendingPaymentsCount, lowSessionPackages, expiringPackages] = await Promise.all([
+      prisma.clientPackage.findMany({
+        where: { status: 'ACTIVE' },
+        select: { serviceType: true, balanceRemaining: true },
+      }),
+      prisma.clientPackage.count({
+        where: { balanceRemaining: { gt: 0 } },
+      }),
+      prisma.clientPackage.findMany({
+        where: {
+          status: 'ACTIVE',
+          totalSessions: { gt: 0 },
+          sessionsRemaining: { lte: 2 },
+        },
+        include: { client: true },
+        orderBy: { sessionsRemaining: 'asc' },
+      }),
+      prisma.clientPackage.findMany({
+        where: {
+          status: 'ACTIVE',
+          expiryDate: {
+            lte: new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000),
+          },
+        },
+        include: { client: true },
+        orderBy: { expiryDate: 'asc' },
+      }),
+    ]);
+
+    const packageCounts = {
+      ANNUAL_MEMBERSHIP: activeClientPackages.filter((p) => p.serviceType === 'ANNUAL_MEMBERSHIP').length,
+      SEMI_PRIVATE: activeClientPackages.filter((p) => p.serviceType === 'SEMI_PRIVATE').length,
+      PREMIUM: activeClientPackages.filter((p) => p.serviceType === 'PREMIUM').length,
+      SENIOR_CITIZENS: activeClientPackages.filter((p) => p.serviceType === 'SENIOR_CITIZENS').length,
+      WOMENS_GROUP: activeClientPackages.filter((p) => p.serviceType === 'WOMENS_GROUP').length,
+    };
 
     // 6. Leads & Inquiries
     const [pendingLeadsCount, recentLeads, followUpsCount] = await Promise.all([
@@ -205,6 +272,10 @@ export async function GET(req: NextRequest) {
     // 7. Financial Statistics (Strictly RBAC Gated)
     let totalCollection = 0;
     let premiumCollection = 0;
+    let semiPrivateCollection = 0;
+    let annualMembershipCollection = 0;
+    let seniorCitizensCollection = 0;
+    let womensGroupCollection = 0;
     let totalExpenses = 0;
     let profitLoss = 0;
 
@@ -215,7 +286,7 @@ export async function GET(req: NextRequest) {
             gte: filterStart,
             lte: filterEnd,
           },
-          status: 'PAID',
+          status: { in: ['PAID', 'PARTIAL'] },
         },
         include: {
           clientPackage: true,
@@ -227,9 +298,12 @@ export async function GET(req: NextRequest) {
           totalExpenses += p.amount;
         } else {
           totalCollection += p.amount;
-          if (p.clientPackage?.serviceType === 'PREMIUM') {
-            premiumCollection += p.amount;
-          }
+          const sType = p.clientPackage?.serviceType;
+          if (sType === 'PREMIUM') premiumCollection += p.amount;
+          else if (sType === 'SEMI_PRIVATE') semiPrivateCollection += p.amount;
+          else if (sType === 'ANNUAL_MEMBERSHIP') annualMembershipCollection += p.amount;
+          else if (sType === 'SENIOR_CITIZENS') seniorCitizensCollection += p.amount;
+          else if (sType === 'WOMENS_GROUP') womensGroupCollection += p.amount;
         }
       });
 
@@ -270,7 +344,26 @@ export async function GET(req: NextRequest) {
         slotAvailability,
         semiPrivateBookedRow4: semiPrivateBookedCount,
         premiumBookedRow4: premiumBookedCount,
+        seniorCitizensBooked: seniorCitizensBookedCount,
+        womensGroupBooked: womensGroupBookedCount,
         followUps: followUpsCount,
+        pendingPayments: pendingPaymentsCount,
+
+        // Category Counts & Collections
+        packageCounts,
+        categoryCollections: allowRevenue
+          ? {
+              ANNUAL_MEMBERSHIP: annualMembershipCollection,
+              SEMI_PRIVATE: semiPrivateCollection,
+              PREMIUM: premiumCollection,
+              SENIOR_CITIZENS: seniorCitizensCollection,
+              WOMENS_GROUP: womensGroupCollection,
+            }
+          : null,
+      },
+      alerts: {
+        lowSessionPackages,
+        expiringPackages,
       },
       enquiries: {
         totalPending: pendingLeadsCount,

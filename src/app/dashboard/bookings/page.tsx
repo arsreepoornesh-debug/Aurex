@@ -538,7 +538,9 @@ export default function BookingsPage() {
                       className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500"
                     >
                       <option value="SEMI_PRIVATE">Semi-Private 1:4</option>
-                      <option value="PREMIUM">Private 1:1</option>
+                      <option value="PREMIUM">One-on-One Personal Training</option>
+                      <option value="SENIOR_CITIZENS">Senior Citizens Group</option>
+                      <option value="WOMENS_GROUP">Women&apos;s Group Program</option>
                     </select>
                   </div>
 
@@ -723,7 +725,9 @@ export default function BookingsPage() {
                       className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500"
                     >
                       <option value="SEMI_PRIVATE">Semi-Private 1:4</option>
-                      <option value="PREMIUM">Private 1:1</option>
+                      <option value="PREMIUM">One-on-One Personal Training</option>
+                      <option value="SENIOR_CITIZENS">Senior Citizens Group</option>
+                      <option value="WOMENS_GROUP">Women&apos;s Group Program</option>
                     </select>
                   </div>
 

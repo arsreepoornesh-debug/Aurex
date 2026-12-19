@@ -106,21 +106,43 @@ async function main() {
 
   console.log('✅ Created Specialists');
 
-  // 4. Create Master Packages (Semi-Private ₹12,000, Premium 1:1 ₹12,000, Luxury ₹46,000)
-  const pkgSemi = await prisma.package.create({
+  // 4. Create Master Packages (All prices GST-inclusive)
+  const pkgAnnual = await prisma.package.create({
     data: {
-      name: 'Semi-Private Clinical Package (1:4)',
+      name: 'Annual Membership (12 Months)',
+      serviceType: 'ANNUAL_MEMBERSHIP',
+      sessionCount: 0,
+      price: 17500,
+      validityDays: 365,
+      active: true,
+    },
+  });
+
+  const pkgSemi12 = await prisma.package.create({
+    data: {
+      name: 'Semi-Private Training (12 Sessions)',
       serviceType: 'SEMI_PRIVATE',
       sessionCount: 12,
-      price: 12000,
+      price: 8000,
       validityDays: 60,
       active: true,
     },
   });
 
-  const pkgPrem = await prisma.package.create({
+  const pkgSemi20 = await prisma.package.create({
     data: {
-      name: 'Premium 1:1 Medical Fitness',
+      name: 'Semi-Private Training (20 Sessions)',
+      serviceType: 'SEMI_PRIVATE',
+      sessionCount: 20,
+      price: 12000,
+      validityDays: 90,
+      active: true,
+    },
+  });
+
+  const pkgPrem12 = await prisma.package.create({
+    data: {
+      name: 'One-on-One Personal Training (12 Sessions)',
       serviceType: 'PREMIUM',
       sessionCount: 12,
       price: 12000,
@@ -129,26 +151,50 @@ async function main() {
     },
   });
 
-  const pkgLux = await prisma.package.create({
+  const pkgPrem20 = await prisma.package.create({
     data: {
-      name: 'Luxury Concierge Rehab & Wellness',
-      serviceType: 'LUXURY',
-      sessionCount: 12,
-      price: 46000,
-      validityDays: 60,
+      name: 'One-on-One Personal Training (20 Sessions)',
+      serviceType: 'PREMIUM',
+      sessionCount: 20,
+      price: 18000,
+      validityDays: 90,
       active: true,
     },
   });
 
-  console.log('✅ Created Master Packages: Semi-Private (₹12k), Premium 1:1 (₹12k), Luxury (₹46k)');
+  const pkgSenior = await prisma.package.create({
+    data: {
+      name: 'Senior Citizens Group Program (2 Sessions/Week)',
+      serviceType: 'SENIOR_CITIZENS',
+      sessionCount: 8,
+      price: 6000,
+      validityDays: 30,
+      active: true,
+    },
+  });
+
+  const pkgWomens = await prisma.package.create({
+    data: {
+      name: "Women's Group Program (3 Sessions/Week)",
+      serviceType: 'WOMENS_GROUP',
+      sessionCount: 12,
+      price: 7500,
+      validityDays: 30,
+      active: true,
+    },
+  });
+
+  console.log('✅ Created Master Packages (GST Inclusive): Annual (₹17.5k), Semi-Private (₹8k/₹12k), 1:1 PT (₹12k/₹18k), Senior Citizens (₹6k), Women\'s Group (₹7.5k)');
 
   // 5. Create Clients with realistic packages, dues, and expiry dates
   const today = new Date();
   const sixtyDaysFromNow = new Date(today.getTime() + 60 * 24 * 60 * 60 * 1000);
+  const thirtyDaysFromNow = new Date(today.getTime() + 30 * 24 * 60 * 60 * 1000);
+  const oneYearFromNow = new Date(today.getTime() + 365 * 24 * 60 * 60 * 1000);
   const fourDaysFromNow = new Date(today.getTime() + 4 * 24 * 60 * 60 * 1000);
   const expiredDate = new Date(today.getTime() - 5 * 24 * 60 * 60 * 1000);
 
-  // Client 1: Puneesh (Semi-Private, Fully Paid)
+  // Client 1: Puneesh (Semi-Private 12 Sessions ₹8,000, Fully Paid)
   const puneesh = await prisma.client.create({
     data: {
       clientId: 'AUR-2026-0001',
@@ -171,15 +217,15 @@ async function main() {
   const puneeshPackage = await prisma.clientPackage.create({
     data: {
       clientId: puneesh.id,
-      packageId: pkgSemi.id,
-      name: 'Semi-Private 1:4 Clinical Rehab',
+      packageId: pkgSemi12.id,
+      name: pkgSemi12.name,
       serviceType: 'SEMI_PRIVATE',
       totalSessions: 12,
       sessionsUsed: 2,
       sessionsRemaining: 10,
-      packageAmount: 12000,
-      amountPaid: 12000,
-      pricePaid: 12000,
+      packageAmount: 8000,
+      amountPaid: 8000,
+      pricePaid: 8000,
       balanceRemaining: 0,
       startDate: today,
       expiryDate: sixtyDaysFromNow,
@@ -191,20 +237,20 @@ async function main() {
     data: {
       clientId: puneesh.id,
       clientPackageId: puneeshPackage.id,
-      packageAmount: 12000,
-      amountPaid: 12000,
-      amount: 12000,
+      packageAmount: 8000,
+      amountPaid: 8000,
+      amount: 8000,
       balanceRemaining: 0,
       paymentDate: today,
       paymentMethod: 'UPI',
       invoiceNumber: 'INV-AUR-2026-0001',
       status: 'PAID',
-      notes: 'Full payment via UPI (GPay)',
+      notes: 'Full payment (GST Inclusive) via UPI (GPay)',
       createdByUserId: receptionist.id,
     },
   });
 
-  // Client 2: Ananya Roy (Premium 1:1, Has Pending Due Balance)
+  // Client 2: Ananya Roy (One-on-One Personal Training 12 Sessions ₹12,000, Has Pending Due Balance)
   const ananya = await prisma.client.create({
     data: {
       clientId: 'AUR-2026-0002',
@@ -227,8 +273,8 @@ async function main() {
   const ananyaPackage = await prisma.clientPackage.create({
     data: {
       clientId: ananya.id,
-      packageId: pkgPrem.id,
-      name: 'Premium 1:1 Medical Fitness',
+      packageId: pkgPrem12.id,
+      name: pkgPrem12.name,
       serviceType: 'PREMIUM',
       totalSessions: 12,
       sessionsUsed: 1,
@@ -255,12 +301,12 @@ async function main() {
       paymentMethod: 'CARD',
       invoiceNumber: 'INV-AUR-2026-0002',
       status: 'PARTIAL',
-      notes: 'Part payment - ₹6,000 due next week',
+      notes: 'Part payment (GST Inclusive) - ₹6,000 due next week',
       createdByUserId: receptionist.id,
     },
   });
 
-  // Client 3: Vikram Malhotra (Luxury Concierge, Fully Paid)
+  // Client 3: Vikram Malhotra (Annual Membership ₹17,500, Fully Paid)
   const vikram = await prisma.client.create({
     data: {
       clientId: 'AUR-2026-0003',
@@ -275,7 +321,7 @@ async function main() {
       registrationDate: today,
       referralSource: 'Doctor Referral',
       status: 'ACTIVE',
-      category: 'LUXURY',
+      category: 'ANNUAL_MEMBERSHIP',
       assignedSpecialistId: spec1.id,
     },
   });
@@ -283,18 +329,18 @@ async function main() {
   const vikramPackage = await prisma.clientPackage.create({
     data: {
       clientId: vikram.id,
-      packageId: pkgLux.id,
-      name: 'Luxury Concierge Rehab & Wellness',
-      serviceType: 'LUXURY',
-      totalSessions: 12,
+      packageId: pkgAnnual.id,
+      name: pkgAnnual.name,
+      serviceType: 'ANNUAL_MEMBERSHIP',
+      totalSessions: 0,
       sessionsUsed: 3,
-      sessionsRemaining: 9,
-      packageAmount: 46000,
-      amountPaid: 46000,
-      pricePaid: 46000,
+      sessionsRemaining: 0,
+      packageAmount: 17500,
+      amountPaid: 17500,
+      pricePaid: 17500,
       balanceRemaining: 0,
       startDate: today,
-      expiryDate: sixtyDaysFromNow,
+      expiryDate: oneYearFromNow,
       status: 'ACTIVE',
     },
   });
@@ -303,20 +349,20 @@ async function main() {
     data: {
       clientId: vikram.id,
       clientPackageId: vikramPackage.id,
-      packageAmount: 46000,
-      amountPaid: 46000,
-      amount: 46000,
+      packageAmount: 17500,
+      amountPaid: 17500,
+      amount: 17500,
       balanceRemaining: 0,
       paymentDate: today,
       paymentMethod: 'BANK_TRANSFER',
       invoiceNumber: 'INV-AUR-2026-0003',
       status: 'PAID',
-      notes: 'Full luxury concierge payment via NEFT',
+      notes: 'Full Annual Membership payment (GST Inclusive) via NEFT',
       createdByUserId: manager.id,
     },
   });
 
-  // Client 4: Sneha Reddy (Semi-Private, Expiring Soon with Due Amount)
+  // Client 4: Sneha Reddy (Women's Group Program ₹7,500, Expiring Soon with Due Amount)
   const sneha = await prisma.client.create({
     data: {
       clientId: 'AUR-2026-0004',
@@ -328,10 +374,10 @@ async function main() {
       address: 'Flat 801, Magnolias, Gurugram',
       emergencyContact: 'Vijay Reddy',
       emergencyPhone: '+91 98765 33333',
-      registrationDate: new Date(today.getTime() - 56 * 24 * 60 * 60 * 1000),
+      registrationDate: new Date(today.getTime() - 26 * 24 * 60 * 60 * 1000),
       referralSource: 'Website',
       status: 'ACTIVE',
-      category: 'SEMI_PRIVATE',
+      category: 'WOMENS_GROUP',
       assignedSpecialistId: spec3.id,
     },
   });
@@ -339,17 +385,17 @@ async function main() {
   const snehaPackage = await prisma.clientPackage.create({
     data: {
       clientId: sneha.id,
-      packageId: pkgSemi.id,
-      name: 'Semi-Private 1:4 Clinical Rehab',
-      serviceType: 'SEMI_PRIVATE',
+      packageId: pkgWomens.id,
+      name: pkgWomens.name,
+      serviceType: 'WOMENS_GROUP',
       totalSessions: 12,
-      sessionsUsed: 11,
-      sessionsRemaining: 1,
-      packageAmount: 12000,
-      amountPaid: 8000,
-      pricePaid: 8000,
-      balanceRemaining: 4000,
-      startDate: new Date(today.getTime() - 56 * 24 * 60 * 60 * 1000),
+      sessionsUsed: 10,
+      sessionsRemaining: 2,
+      packageAmount: 7500,
+      amountPaid: 5000,
+      pricePaid: 5000,
+      balanceRemaining: 2500,
+      startDate: new Date(today.getTime() - 26 * 24 * 60 * 60 * 1000),
       expiryDate: fourDaysFromNow, // Expiring in 4 days!
       status: 'ACTIVE',
     },
@@ -359,35 +405,35 @@ async function main() {
     data: {
       clientId: sneha.id,
       clientPackageId: snehaPackage.id,
-      packageAmount: 12000,
-      amountPaid: 8000,
-      amount: 8000,
-      balanceRemaining: 4000,
-      paymentDate: new Date(today.getTime() - 56 * 24 * 60 * 60 * 1000),
+      packageAmount: 7500,
+      amountPaid: 5000,
+      amount: 5000,
+      balanceRemaining: 2500,
+      paymentDate: new Date(today.getTime() - 26 * 24 * 60 * 60 * 1000),
       paymentMethod: 'UPI',
       invoiceNumber: 'INV-AUR-2026-0004',
       status: 'PARTIAL',
-      notes: 'Initial deposit - ₹4,000 remaining due',
+      notes: "Initial deposit for Women's Group (GST Inclusive) - ₹2,500 remaining due",
       createdByUserId: receptionist.id,
     },
   });
 
-  // Client 5: Rajesh Mehra (Luxury, Expired Package)
+  // Client 5: Rajesh Mehra (Senior Citizens Group Program ₹6,000, Expired Package)
   const rajesh = await prisma.client.create({
     data: {
       clientId: 'AUR-2026-0005',
       name: 'Rajesh Mehra',
       phone: '+91 98765 43214',
       email: 'rajesh.mehra@example.com',
-      dob: new Date('1968-04-12'),
+      dob: new Date('1958-04-12'),
       gender: 'Male',
       address: 'Sector 43, Gurugram',
       emergencyContact: 'Sunita Mehra',
       emergencyPhone: '+91 98765 44444',
-      registrationDate: new Date(today.getTime() - 70 * 24 * 60 * 60 * 1000),
+      registrationDate: new Date(today.getTime() - 35 * 24 * 60 * 60 * 1000),
       referralSource: 'Walk-in',
       status: 'EXPIRED',
-      category: 'LUXURY',
+      category: 'SENIOR_CITIZENS',
       assignedSpecialistId: spec2.id,
     },
   });
@@ -395,17 +441,17 @@ async function main() {
   await prisma.clientPackage.create({
     data: {
       clientId: rajesh.id,
-      packageId: pkgLux.id,
-      name: 'Luxury Concierge Rehab & Wellness',
-      serviceType: 'LUXURY',
-      totalSessions: 12,
-      sessionsUsed: 12,
+      packageId: pkgSenior.id,
+      name: pkgSenior.name,
+      serviceType: 'SENIOR_CITIZENS',
+      totalSessions: 8,
+      sessionsUsed: 8,
       sessionsRemaining: 0,
-      packageAmount: 46000,
-      amountPaid: 46000,
-      pricePaid: 46000,
+      packageAmount: 6000,
+      amountPaid: 6000,
+      pricePaid: 6000,
       balanceRemaining: 0,
-      startDate: new Date(today.getTime() - 70 * 24 * 60 * 60 * 1000),
+      startDate: new Date(today.getTime() - 35 * 24 * 60 * 60 * 1000),
       expiryDate: expiredDate, // Expired 5 days ago!
       status: 'COMPLETED',
     },

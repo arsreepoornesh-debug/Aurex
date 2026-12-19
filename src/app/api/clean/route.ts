@@ -67,46 +67,68 @@ export async function POST(req: NextRequest) {
       },
     });
 
-    // 3. Ensure Master Packages exist
-    const existingPkgs = await prisma.package.count();
-    if (existingPkgs === 0) {
-      await prisma.package.createMany({
-        data: [
-          {
-            name: 'Semi-Private Clinical Package (12 Sessions)',
-            serviceType: 'SEMI_PRIVATE',
-            sessionCount: 12,
-            price: 24000,
-            validityDays: 60,
-            active: true,
-          },
-          {
-            name: 'Semi-Private Clinical Package (24 Sessions)',
-            serviceType: 'SEMI_PRIVATE',
-            sessionCount: 24,
-            price: 42000,
-            validityDays: 120,
-            active: true,
-          },
-          {
-            name: 'Premium 1:1 Medical Fitness (12 Sessions)',
-            serviceType: 'PREMIUM',
-            sessionCount: 12,
-            price: 48000,
-            validityDays: 60,
-            active: true,
-          },
-          {
-            name: 'Initial Clinical Assessment & Biomechanical Screening',
-            serviceType: 'ASSESSMENT',
-            sessionCount: 1,
-            price: 3500,
-            validityDays: 30,
-            active: true,
-          },
-        ],
-      });
-    }
+    // 3. Ensure Master Packages exist with finalized GST-inclusive pricing
+    await prisma.package.deleteMany({});
+    await prisma.package.createMany({
+      data: [
+        {
+          name: 'Annual Membership (12 Months)',
+          serviceType: 'ANNUAL_MEMBERSHIP',
+          sessionCount: 0,
+          price: 17500,
+          validityDays: 365,
+          active: true,
+        },
+        {
+          name: 'Semi-Private Training (12 Sessions)',
+          serviceType: 'SEMI_PRIVATE',
+          sessionCount: 12,
+          price: 8000,
+          validityDays: 60,
+          active: true,
+        },
+        {
+          name: 'Semi-Private Training (20 Sessions)',
+          serviceType: 'SEMI_PRIVATE',
+          sessionCount: 20,
+          price: 12000,
+          validityDays: 90,
+          active: true,
+        },
+        {
+          name: 'One-on-One Personal Training (12 Sessions)',
+          serviceType: 'PREMIUM',
+          sessionCount: 12,
+          price: 12000,
+          validityDays: 60,
+          active: true,
+        },
+        {
+          name: 'One-on-One Personal Training (20 Sessions)',
+          serviceType: 'PREMIUM',
+          sessionCount: 20,
+          price: 18000,
+          validityDays: 90,
+          active: true,
+        },
+        {
+          name: 'Senior Citizens Group Program (2 Sessions/Week)',
+          serviceType: 'SENIOR_CITIZENS',
+          sessionCount: 8,
+          price: 6000,
+          validityDays: 30,
+          active: true,
+        },
+        {
+          name: "Women's Group Program (3 Sessions/Week)",
+          serviceType: 'WOMENS_GROUP',
+          sessionCount: 12,
+          price: 7500,
+          validityDays: 30,
+          active: true,
+        },
+      ],
+    });
 
     // 4. Ensure Specialists exist
     const existingSpecs = await prisma.specialist.count();

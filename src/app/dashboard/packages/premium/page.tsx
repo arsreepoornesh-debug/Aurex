@@ -12,7 +12,7 @@ export default function PremiumPackagesPage() {
   const [loading, setLoading] = useState(true);
   const [showAddModal, setShowAddModal] = useState(false);
   const [form, setForm] = useState({
-    name: 'Premium 1:1 Medical Fitness (12 Sessions)',
+    name: 'One-on-One Personal Training (12 Sessions)',
     serviceType: 'PREMIUM',
     sessionCount: 12,
     price: 12000,
@@ -61,8 +61,8 @@ export default function PremiumPackagesPage() {
   return (
     <div className="min-h-screen bg-slate-50">
       <Header
-        title="Premium Packages (1:1 Medical Fitness)"
-        subtitle="Catalog and enrolled clients for 1:1 Specialist-Led Clinical Exercise (₹12,000 / 12 Sessions)"
+        title="One-on-One Personal Training Packages"
+        subtitle="Catalog and enrolled clients for 1:1 Specialist-Led Training (12 Sessions ₹12,000 • 20 Sessions ₹18,000 • GST Inclusive)"
       />
 
       <div className="p-6 space-y-6 max-w-7xl mx-auto">
@@ -70,9 +70,9 @@ export default function PremiumPackagesPage() {
           <div>
             <h2 className="text-base font-extrabold text-slate-900 tracking-tight flex items-center gap-2">
               <Sparkles className="w-5 h-5 text-amber-500" />
-              Master Catalog – Premium 1:1 (₹12,000)
+              Master Catalog – One-on-One Personal Training (₹12,000 – ₹18,000 GST Incl.)
             </h2>
-            <p className="text-xs text-slate-500">Dedicated 1:1 specialist supervision and prescription</p>
+            <p className="text-xs text-slate-500">Dedicated 1:1 specialist supervision and clinical exercise prescription</p>
           </div>
 
           <button
@@ -115,7 +115,7 @@ export default function PremiumPackagesPage() {
         <div className="bg-white rounded-2xl border border-slate-200/80 overflow-hidden shadow-sm">
           <div className="px-6 py-4 bg-amber-50/40 border-b border-amber-100 flex items-center justify-between">
             <div>
-              <h3 className="text-sm font-extrabold text-amber-950">Active Clients Enrolled in Premium 1:1</h3>
+              <h3 className="text-sm font-extrabold text-amber-950">Active Clients Enrolled in One-on-One Personal Training</h3>
               <p className="text-xs text-amber-700">Track remaining sessions and due amounts</p>
             </div>
             <span className="text-xs font-bold text-amber-800 bg-amber-100 px-3 py-1 rounded-full">

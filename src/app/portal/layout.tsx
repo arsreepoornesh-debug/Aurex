@@ -39,7 +39,7 @@ export default function PortalLayout({ children }: { children: React.ReactNode }
         <div className="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
           <Link href="/portal" className="flex items-center gap-2.5">
             <img
-              src="/Aurex%20logo%201.png"
+              src="/aurex-logo.jpg"
               alt="AUREX Logo"
               className="w-8 h-8 object-contain rounded-xl shrink-0"
             />

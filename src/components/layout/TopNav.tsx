@@ -60,17 +60,20 @@ export function TopNav() {
   // Dropdown menus
   const billingItems: DropdownItem[] = [
     { label: 'Billing & Due Payments', href: '/dashboard/payments', icon: AlertCircle },
-    { label: 'Semi-Private Bills (₹12k)', href: '/dashboard/payments', icon: Layers },
-    { label: 'Premium 1:1 Bills (₹12k)', href: '/dashboard/payments', icon: Sparkles },
-    { label: 'Luxury Bills (₹46k)', href: '/dashboard/payments', icon: Crown },
+    { label: 'Annual Membership (₹17.5k)', href: '/dashboard/payments', icon: Crown },
+    { label: 'Semi-Private (₹8k / ₹12k)', href: '/dashboard/payments', icon: Layers },
+    { label: 'One-on-One PT (₹12k / ₹18k)', href: '/dashboard/payments', icon: Sparkles },
+    { label: 'Senior & Women Group Bills', href: '/dashboard/payments', icon: Users },
     { label: 'Expenses Ledger', href: '/dashboard/expenses', icon: CreditCard },
   ];
 
   const packageItems: DropdownItem[] = [
     { label: 'All Packages & Roster', href: '/dashboard/packages', icon: Package },
-    { label: 'Semi-Private (₹12,000)', href: '/dashboard/packages/semi-private', icon: Layers },
-    { label: 'Premium 1:1 (₹12,000)', href: '/dashboard/packages/premium', icon: Sparkles },
-    { label: 'Luxury Concierge (₹46,000)', href: '/dashboard/packages/luxury', icon: Crown },
+    { label: 'Annual Membership (₹17,500)', href: '/dashboard/packages/annual-membership', icon: Crown },
+    { label: 'Semi-Private (₹8k / ₹12k)', href: '/dashboard/packages/semi-private', icon: Layers },
+    { label: 'One-on-One PT (₹12k / ₹18k)', href: '/dashboard/packages/premium', icon: Sparkles },
+    { label: 'Senior Citizens Group (₹6,000)', href: '/dashboard/packages/senior-citizens', icon: Users },
+    { label: "Women's Group (₹7,500)", href: '/dashboard/packages/womens-group', icon: Users },
   ];
 
   const reportItems: DropdownItem[] = [
@@ -110,9 +113,10 @@ export function TopNav() {
         <div className="flex items-center gap-3 mr-4 shrink-0">
           <Link href="/dashboard" className="flex items-center gap-2.5 group">
             <img
-              src="/Aurex%20logo%201.png"
+              src="/aurex-logo.jpg"
               alt="AUREX Logo"
-              className="w-8 h-8 object-contain rounded-lg group-hover:scale-105 transition-transform"
+              className="w-8 h-8 object-cover rounded-lg bg-black group-hover:scale-105 transition-transform"
+              draggable={false}
             />
             <div>
               <span className="font-extrabold text-slate-900 tracking-tight text-base group-hover:text-emerald-600 transition-colors">

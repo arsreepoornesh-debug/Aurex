@@ -34,8 +34,10 @@ export default function RenewalsPage() {
   const [renewForm, setRenewForm] = useState({
     packageId: '',
     name: '',
+    serviceType: 'SEMI_PRIVATE',
     totalSessions: 12,
-    pricePaid: 24000,
+    packageAmount: 8000,
+    pricePaid: 8000,
     validityDays: 60,
   });
 
@@ -49,17 +51,20 @@ export default function RenewalsPage() {
 
       const dData = await dRes.json();
       const pData = await pRes.json();
+      const pkgsList = Array.isArray(pData) ? pData : (pData?.packages || []);
 
       setData(dData?.alerts || {});
-      setMasterPackages(Array.isArray(pData) ? pData : []);
+      setMasterPackages(pkgsList);
 
-      if (pData.length > 0) {
+      if (pkgsList.length > 0) {
         setRenewForm({
-          packageId: pData[0].id,
-          name: pData[0].name,
-          totalSessions: pData[0].sessionCount,
-          pricePaid: pData[0].price,
-          validityDays: pData[0].validityDays,
+          packageId: pkgsList[0].id,
+          name: pkgsList[0].name,
+          serviceType: pkgsList[0].serviceType,
+          totalSessions: pkgsList[0].sessionCount,
+          packageAmount: pkgsList[0].price,
+          pricePaid: pkgsList[0].price,
+          validityDays: pkgsList[0].validityDays,
         });
       }
     } catch (err) {
@@ -435,7 +440,9 @@ export default function RenewalsPage() {
                       setRenewForm({
                         packageId: selected.id,
                         name: selected.name,
+                        serviceType: selected.serviceType,
                         totalSessions: selected.sessionCount,
+                        packageAmount: selected.price,
                         pricePaid: selected.price,
                         validityDays: selected.validityDays,
                       });
@@ -445,7 +452,7 @@ export default function RenewalsPage() {
                 >
                   {masterPackages.map((p) => (
                     <option key={p.id} value={p.id}>
-                      {p.name} ({p.sessionCount} sessions · ₹{p.price.toLocaleString()})
+                      {p.name} ({p.sessionCount === 0 ? '12 Mo' : `${p.sessionCount} sessions`} · ₹{p.price.toLocaleString('en-IN')} GST Incl.)
                     </option>
                   ))}
                 </select>

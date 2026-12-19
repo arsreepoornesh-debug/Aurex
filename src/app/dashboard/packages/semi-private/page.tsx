@@ -12,10 +12,10 @@ export default function SemiPrivatePackagesPage() {
   const [loading, setLoading] = useState(true);
   const [showAddModal, setShowAddModal] = useState(false);
   const [form, setForm] = useState({
-    name: 'Semi-Private 1:4 Clinical Package (12 Sessions)',
+    name: 'Semi-Private Training (12 Sessions)',
     serviceType: 'SEMI_PRIVATE',
     sessionCount: 12,
-    price: 12000,
+    price: 8000,
     validityDays: 60,
   });
 
@@ -61,8 +61,8 @@ export default function SemiPrivatePackagesPage() {
   return (
     <div className="min-h-screen bg-slate-50">
       <Header
-        title="Semi-Private Packages (1:4 Ratio)"
-        subtitle="Catalog and enrolled clients for Semi-Private Clinical Exercise (₹12,000 / 12 Sessions)"
+        title="Semi-Private Training Packages (1:4 Ratio)"
+        subtitle="Catalog and enrolled clients for Semi-Private Training (12 Sessions ₹8,000 • 20 Sessions ₹12,000 • GST Inclusive)"
       />
 
       <div className="p-6 space-y-6 max-w-7xl mx-auto">
@@ -70,7 +70,7 @@ export default function SemiPrivatePackagesPage() {
           <div>
             <h2 className="text-base font-extrabold text-slate-900 tracking-tight flex items-center gap-2">
               <Layers className="w-5 h-5 text-purple-600" />
-              Master Catalog – Semi-Private (₹12,000)
+              Master Catalog – Semi-Private Training (₹8,000 – ₹12,000 GST Incl.)
             </h2>
             <p className="text-xs text-slate-500">Fixed ratio of 4 clients per clinical specialist</p>
           </div>
@@ -156,7 +156,7 @@ export default function SemiPrivatePackagesPage() {
                       <td className="py-3.5 px-4 text-center font-bold text-slate-700">
                         {cp.sessionsRemaining} / {cp.totalSessions}
                       </td>
-                      <td className="py-3.5 px-4 text-right font-bold text-slate-700">{formatCurrency(cp.packageAmount || 12000)}</td>
+                      <td className="py-3.5 px-4 text-right font-bold text-slate-700">{formatCurrency(cp.packageAmount || 8000)}</td>
                       <td className="py-3.5 px-4 text-right font-bold">
                         {cp.balanceRemaining > 0 ? (
                           <span className="text-rose-600 font-black">{formatCurrency(cp.balanceRemaining)}</span>

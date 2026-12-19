@@ -1,9 +1,12 @@
-const CACHE_NAME = 'aurex-pwa-v2';
+const CACHE_NAME = 'aurex-pwa-v3';
 const PRECACHE_ASSETS = [
   '/',
   '/dashboard',
   '/manifest.json',
-  '/Aurex%20logo%201.png',
+  '/aurex-logo.png',
+  '/icon-180.png',
+  '/icon-192.png',
+  '/icon-512.png',
 ];
 
 self.addEventListener('install', (event) => {

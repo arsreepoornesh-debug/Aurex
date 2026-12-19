@@ -6,21 +6,38 @@
   "start_url": "/dashboard",
   "scope": "/",
   "display": "standalone",
-  "display_override": ["window-controls-overlay", "standalone", "minimal-ui"],
-  "background_color": "#0A0F1D",
+  "background_color": "#000000",
   "theme_color": "#0A0F1D",
   "orientation": "any",
   "categories": ["medical", "business", "health", "fitness", "productivity"],
   "prefer_related_applications": false,
   "icons": [
     {
-      "src": "/Aurex%20logo%201.png",
+      "src": "/icon-180.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/Aurex%20logo%201.png",
+      "src": "/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
@@ -31,25 +48,25 @@
       "name": "Today's Schedule",
       "short_name": "Schedule",
       "url": "/dashboard/bookings",
-      "icons": [{ "src": "/Aurex%20logo%201.png", "sizes": "512x512" }]
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Slot Booking",
+      "short_name": "Bookings",
+      "url": "/dashboard/slot-booking",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }]
     },
     {
       "name": "Live Attendance",
       "short_name": "Attendance",
       "url": "/dashboard/attendance",
-      "icons": [{ "src": "/Aurex%20logo%201.png", "sizes": "512x512" }]
-    },
-    {
-      "name": "Clients 360°",
-      "short_name": "Clients",
-      "url": "/dashboard/clients",
-      "icons": [{ "src": "/Aurex%20logo%201.png", "sizes": "512x512" }]
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }]
     },
     {
       "name": "Payments & Billing",
       "short_name": "Payments",
       "url": "/dashboard/payments",
-      "icons": [{ "src": "/Aurex%20logo%201.png", "sizes": "512x512" }]
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }]
     }
   ]
 }

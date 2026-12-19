@@ -78,10 +78,15 @@ export async function POST(req: NextRequest) {
           });
         }
 
-        // Only deduct session count if client attended (status is PRESENT)
-        const isAttended = !attendance || attendance.status === 'PENDING' || attendance.status === 'PRESENT';
+        // Only deduct session count if client attended AND was not already deducted when marked PRESENT/LATE_ARRIVAL
+        const alreadyDeducted = Boolean(attendance?.sessionDeducted);
+        const isAttended =
+          !attendance ||
+          attendance.status === 'PENDING' ||
+          attendance.status === 'PRESENT' ||
+          attendance.status === 'LATE_ARRIVAL';
 
-        if (isAttended) {
+        if (isAttended && !alreadyDeducted) {
           // Find client's package to deduct from
           let clientPackage = booking.clientPackage;
 
@@ -90,16 +95,21 @@ export async function POST(req: NextRequest) {
               where: {
                 clientId: booking.clientId,
                 status: 'ACTIVE',
-                sessionsRemaining: { gt: 0 },
+                OR: [
+                  { sessionsRemaining: { gt: 0 } },
+                  { serviceType: 'ANNUAL_MEMBERSHIP' },
+                ],
               },
               orderBy: { createdAt: 'desc' },
             });
           }
 
-          if (clientPackage && clientPackage.sessionsRemaining > 0) {
-            const newRemaining = clientPackage.sessionsRemaining - 1;
+          if (clientPackage && (clientPackage.sessionsRemaining > 0 || clientPackage.serviceType === 'ANNUAL_MEMBERSHIP')) {
+            const isAnnualUnlimited =
+              clientPackage.serviceType === 'ANNUAL_MEMBERSHIP' && clientPackage.totalSessions === 0;
+            const newRemaining = isAnnualUnlimited ? 0 : clientPackage.sessionsRemaining - 1;
             const newUsed = clientPackage.sessionsUsed + 1;
-            const isPackageFinished = newRemaining <= 0;
+            const isPackageFinished = !isAnnualUnlimited && newRemaining <= 0;
 
             const updatedPkg = await tx.clientPackage.update({
               where: { id: clientPackage.id },
@@ -108,6 +118,11 @@ export async function POST(req: NextRequest) {
                 sessionsUsed: newUsed,
                 status: isPackageFinished ? 'COMPLETED' : clientPackage.status,
               },
+            });
+
+            await tx.attendance.updateMany({
+              where: { sessionId, clientId: booking.clientId },
+              data: { sessionDeducted: true },
             });
 
             updatedPackages.push({

@@ -4,6 +4,8 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { getServiceMaxCapacity } from '@/lib/utils';
 
+export const dynamic = 'force-dynamic';
+
 export async function GET(req: NextRequest) {
   try {
     const session = await getServerSession(authOptions);
@@ -13,26 +15,37 @@ export async function GET(req: NextRequest) {
 
     const { searchParams } = new URL(req.url);
     const dateParam = searchParams.get('date');
+    const fromParam = searchParams.get('from');
+    const toParam = searchParams.get('to');
     const specialistId = searchParams.get('specialistId');
+    const serviceType = searchParams.get('serviceType');
 
-    let targetDate = new Date();
-    if (dateParam) {
-      targetDate = new Date(dateParam);
+    let startOfRange: Date;
+    let endOfRange: Date;
+
+    if (fromParam && toParam) {
+      const f = new Date(fromParam);
+      const t = new Date(toParam);
+      startOfRange = new Date(f.getFullYear(), f.getMonth(), f.getDate(), 0, 0, 0, 0);
+      endOfRange = new Date(t.getFullYear(), t.getMonth(), t.getDate(), 23, 59, 59, 999);
+    } else {
+      const targetDate = dateParam ? new Date(dateParam) : new Date();
+      startOfRange = new Date(targetDate.getFullYear(), targetDate.getMonth(), targetDate.getDate(), 0, 0, 0, 0);
+      endOfRange = new Date(targetDate.getFullYear(), targetDate.getMonth(), targetDate.getDate(), 23, 59, 59, 999);
     }
-
-    // Set to start of day and end of day
-    const startOfDay = new Date(targetDate.setHours(0, 0, 0, 0));
-    const endOfDay = new Date(targetDate.setHours(23, 59, 59, 999));
 
     const where: any = {
       date: {
-        gte: startOfDay,
-        lte: endOfDay,
+        gte: startOfRange,
+        lte: endOfRange,
       },
     };
 
     if (specialistId && specialistId !== 'ALL') {
       where.specialistId = specialistId;
+    }
+    if (serviceType && serviceType !== 'ALL') {
+      where.serviceType = serviceType;
     }
 
     const sessions = await prisma.session.findMany({
@@ -40,11 +53,14 @@ export async function GET(req: NextRequest) {
       include: {
         specialist: true,
         bookings: {
+          where: {
+            status: { in: ['CONFIRMED', 'WAITLISTED'] },
+          },
           include: {
             client: {
               include: {
                 packages: {
-                  where: { status: 'ACTIVE' },
+                  orderBy: { createdAt: 'desc' },
                   take: 1,
                 },
               },
@@ -55,6 +71,7 @@ export async function GET(req: NextRequest) {
               orderBy: { markedAt: 'desc' },
             },
           },
+          orderBy: { bookedAt: 'asc' },
         },
         attendances: {
           include: {
@@ -62,10 +79,22 @@ export async function GET(req: NextRequest) {
           },
         },
       },
-      orderBy: { startTime: 'asc' },
+      orderBy: [{ date: 'asc' }, { startTime: 'asc' }],
     });
 
-    return NextResponse.json(sessions);
+    const formatted = sessions.map((s) => {
+      const confirmedBookings = s.bookings.filter((b) => b.status === 'CONFIRMED');
+      const waitlistBookings = s.bookings.filter((b) => b.status === 'WAITLISTED');
+      return {
+        ...s,
+        currentCapacity: confirmedBookings.length,
+        confirmedBookings,
+        waitlistBookings,
+        bookings: confirmedBookings,
+      };
+    });
+
+    return NextResponse.json(formatted);
   } catch (err: any) {
     console.error('Error fetching sessions:', err);
     return NextResponse.json({ error: 'Failed to fetch sessions' }, { status: 500 });
@@ -80,7 +109,7 @@ export async function POST(req: NextRequest) {
     }
 
     const body = await req.json();
-    const { title, date, startTime, endTime, serviceType, specialistId, notes } = body;
+    const { title, date, startTime, endTime, serviceType, specialistId, notes, maxCapacity } = body;
 
     if (!startTime || !endTime || !serviceType || !specialistId) {
       return NextResponse.json(
@@ -89,12 +118,19 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const maxCap = getServiceMaxCapacity(serviceType);
+    if (serviceType === 'ANNUAL_MEMBERSHIP') {
+      return NextResponse.json(
+        { error: 'Annual Membership is a membership category, not a training slot.' },
+        { status: 400 }
+      );
+    }
+
+    const maxCap = Number(maxCapacity) > 0 ? Number(maxCapacity) : getServiceMaxCapacity(serviceType);
     const sessionDate = date ? new Date(date) : new Date();
 
     const newSession = await prisma.session.create({
       data: {
-        title: title || `${serviceType.replace('_', ' ')} Session (${startTime}-${endTime})`,
+        title: title || `${serviceType.replace(/_/g, ' ')} Session (${startTime}-${endTime})`,
         date: sessionDate,
         startTime,
         endTime,

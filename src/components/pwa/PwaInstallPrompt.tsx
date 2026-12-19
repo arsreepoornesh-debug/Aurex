@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { Download, Monitor, Laptop, CheckCircle2, X, Apple, Info } from 'lucide-react';
+import { Download, Monitor, Laptop, CheckCircle2, X, Apple, Share, Globe } from 'lucide-react';
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -16,7 +16,6 @@ export function PwaInstallPrompt() {
   const [isSafari, setIsSafari] = useState(false);
 
   useEffect(() => {
-    // 1. Detect if already installed/running in standalone mode
     const checkStandalone = () => {
       const isStandaloneMode =
         window.matchMedia('(display-mode: standalone)').matches ||
@@ -27,31 +26,41 @@ export function PwaInstallPrompt() {
 
     checkStandalone();
 
-    // 2. Platform detection (Mac vs Windows)
     if (typeof window !== 'undefined') {
-      const ua = window.navigator.userAgent.toLowerCase();
-      const platform = (window.navigator as unknown as { userAgentData?: { platform?: string } }).userAgentData?.platform?.toLowerCase() || window.navigator.platform.toLowerCase();
-      const macDetected = platform.includes('mac') || ua.includes('macintosh') || ua.includes('mac os');
-      const safariDetected = /^((?!chrome|android).)*safari/i.test(navigator.userAgent);
+      const ua = window.navigator.userAgent;
+      const uaLower = ua.toLowerCase();
+      const platform =
+        (window.navigator as unknown as { userAgentData?: { platform?: string } }).userAgentData?.platform?.toLowerCase() ||
+        window.navigator.platform.toLowerCase();
+      const macDetected = platform.includes('mac') || uaLower.includes('macintosh') || uaLower.includes('mac os');
+      const safariDetected = /safari/i.test(ua) && !/(chrome|chromium|crios|edg|opr|firefox)/i.test(ua);
       setIsMac(macDetected);
       setIsSafari(safariDetected);
     }
 
-    // 3. Capture beforeinstallprompt event (Chromium on Windows & macOS)
     const handleBeforeInstallPrompt = (e: Event) => {
       e.preventDefault();
       setDeferredPrompt(e as BeforeInstallPromptEvent);
     };
 
+    const handleAppInstalled = () => {
+      setDeferredPrompt(null);
+      setIsStandalone(true);
+      setShowModal(false);
+    };
+
     window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
+    window.addEventListener('appinstalled', handleAppInstalled);
 
     return () => {
       window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
+      window.removeEventListener('appinstalled', handleAppInstalled);
     };
   }, []);
 
   const handleInstallClick = async () => {
-    if (deferredPrompt) {
+    // macOS Safari never fires beforeinstallprompt; always show macOS Web App guide
+    if (deferredPrompt && !(isMac && isSafari)) {
       try {
         await deferredPrompt.prompt();
         const choiceResult = await deferredPrompt.userChoice;
@@ -59,17 +68,14 @@ export function PwaInstallPrompt() {
           setDeferredPrompt(null);
           setShowModal(false);
         }
+        return;
       } catch (err) {
         console.error('Error installing PWA:', err);
-        setShowModal(true);
       }
-    } else {
-      // If browser doesn't support direct programmatic prompt (e.g. Safari on Mac or Firefox)
-      setShowModal(true);
     }
+    setShowModal(true);
   };
 
-  // If already running standalone desktop app, show a discreet status indicator
   if (isStandalone) {
     return (
       <div
@@ -88,13 +94,12 @@ export function PwaInstallPrompt() {
         type="button"
         onClick={handleInstallClick}
         className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-emerald-400 hover:text-emerald-300 text-xs font-bold transition shadow-sm border border-emerald-500/30 group"
-        title="Download / Install AUREX Desktop App (Windows & Mac)"
+        title="Install AUREX Desktop App (macOS & Windows)"
       >
         <Download className="w-3.5 h-3.5 text-emerald-400 group-hover:translate-y-0.5 transition-transform" />
-        <span className="hidden sm:inline">Install App</span>
+        <span className="hidden sm:inline">{isMac ? 'Install on Mac' : 'Install App'}</span>
       </button>
 
-      {/* Installation Guide & Instructions Modal */}
       {showModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm animate-in fade-in-50">
           <div className="bg-[#0B1120] border border-[#26354D] rounded-2xl p-6 max-w-lg w-full shadow-2xl relative text-white">
@@ -106,68 +111,91 @@ export function PwaInstallPrompt() {
             </button>
 
             <div className="flex items-center gap-3 mb-4">
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-500 flex items-center justify-center shadow-lg shadow-emerald-950 border border-emerald-400/30">
-                <Laptop className="w-5 h-5 text-white" />
+              <div className="w-10 h-10 rounded-xl bg-black flex items-center justify-center shadow-lg border border-amber-500/30 overflow-hidden">
+                <img src="/icon-192.png" alt="AUREX" className="w-full h-full object-contain" />
               </div>
               <div>
                 <h3 className="text-base font-extrabold text-white">Install AUREX Desktop App</h3>
-                <p className="text-xs text-slate-400">Run natively on Windows and Mac without browser tabs</p>
+                <p className="text-xs text-slate-400">Run natively on macOS and Windows without browser tabs</p>
               </div>
             </div>
 
             {deferredPrompt && (
-              <div className="mb-5 p-3.5 rounded-xl bg-emerald-950/40 border border-emerald-500/40 flex items-center justify-between">
+              <div className="mb-4 p-3.5 rounded-xl bg-emerald-950/40 border border-emerald-500/40 flex items-center justify-between gap-2">
                 <div>
-                  <div className="text-xs font-bold text-emerald-300">1-Click Install Available</div>
-                  <div className="text-[11px] text-slate-300">Download and launch from your desktop or dock</div>
+                  <div className="text-xs font-bold text-emerald-300">1-Click Install Ready</div>
+                  <div className="text-[11px] text-slate-300">Add AUREX directly to your Dock / Desktop</div>
                 </div>
                 <button
                   type="button"
                   onClick={handleInstallClick}
-                  className="px-3.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold transition shadow"
+                  className="px-3.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold transition shadow shrink-0"
                 >
                   Install Now
                 </button>
               </div>
             )}
 
-            <div className="space-y-3.5 text-xs text-slate-300">
-              {/* Mac Instructions */}
-              <div className={`p-3.5 rounded-xl border ${isMac ? 'bg-slate-900 border-emerald-500/40' : 'bg-slate-900/60 border-slate-800'}`}>
+            <div className="space-y-3 text-xs text-slate-300">
+              {/* macOS Instructions */}
+              <div className={`p-3.5 rounded-xl border ${isMac ? 'bg-slate-900 border-emerald-500/50' : 'bg-slate-900/60 border-slate-800'}`}>
                 <div className="flex items-center gap-2 font-bold text-white mb-2">
                   <Apple className="w-4 h-4 text-emerald-400" />
-                  <span>On Mac (macOS):</span>
-                  {isMac && <span className="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400 font-medium">Your System</span>}
+                  <span>On Mac (macOS Sonoma / Sequoia):</span>
+                  {isMac && (
+                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400 font-semibold">
+                      Detected
+                    </span>
+                  )}
                 </div>
-                <ul className="space-y-1.5 text-[11px] text-slate-300 pl-5 list-disc">
+                <ul className="space-y-2 text-[11px] text-slate-300 pl-4 list-disc">
                   <li>
-                    <strong className="text-white">Safari (macOS Sonoma 14+):</strong> Click{' '}
-                    <span className="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-white font-mono">File</span> in the Mac top menu $\rightarrow$ Click{' '}
-                    <span className="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-emerald-400 font-semibold font-mono">Add to Dock</span>.
+                    <strong className="text-white">Safari (Recommended on Mac):</strong> Click{' '}
+                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-white font-mono">
+                      File
+                    </span>{' '}
+                    in the top Mac menu bar →{' '}
+                    <span className="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-emerald-400 font-semibold">
+                      Add to Dock…
+                    </span>{' '}
+                    (or click the{' '}
+                    <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-white">
+                      <Share className="w-3 h-3" /> Share
+                    </span>{' '}
+                    button → <strong className="text-emerald-400">Add to Dock</strong>).
                   </li>
                   <li>
-                    <strong className="text-white">Chrome / Edge on Mac:</strong> Click the{' '}
-                    <span className="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-emerald-400 font-semibold">Install icon</span> in the top-right address bar, or click "Install Now" above.
+                    <strong className="text-white">Chrome / Edge / Arc on Mac:</strong> Click the{' '}
+                    <span className="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-emerald-400 font-semibold">
+                      Install AUREX
+                    </span>{' '}
+                    icon in the right side of the address bar (or menu <code className="text-white">⋮ → Cast, save, and share → Install page as app</code>).
                   </li>
-                  <li>
-                    AUREX will be added to your Mac <strong className="text-white">Applications</strong> and <strong className="text-white">Dock</strong> as a native standalone app!
+                  <li className="text-slate-400">
+                    <span className="inline-flex items-center gap-1"><Globe className="w-3 h-3 text-amber-400" /> Note:</span>{' '}
+                    On older macOS or local HTTP URLs, Safari&apos;s <strong className="text-white">File → Add to Dock</strong> works on macOS 14+; Chrome requires HTTPS or <code className="text-white">localhost</code>.
                   </li>
                 </ul>
               </div>
 
               {/* Windows Instructions */}
-              <div className={`p-3.5 rounded-xl border ${!isMac ? 'bg-slate-900 border-emerald-500/40' : 'bg-slate-900/60 border-slate-800'}`}>
+              <div className={`p-3.5 rounded-xl border ${!isMac ? 'bg-slate-900 border-emerald-500/50' : 'bg-slate-900/60 border-slate-800'}`}>
                 <div className="flex items-center gap-2 font-bold text-white mb-2">
                   <Monitor className="w-4 h-4 text-teal-400" />
                   <span>On Windows Desktop:</span>
-                  {!isMac && <span className="text-[10px] px-1.5 py-0.5 rounded bg-teal-500/20 text-teal-400 font-medium">Your System</span>}
+                  {!isMac && (
+                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-teal-500/20 text-teal-400 font-semibold">
+                      Detected
+                    </span>
+                  )}
                 </div>
-                <ul className="space-y-1.5 text-[11px] text-slate-300 pl-5 list-disc">
+                <ul className="space-y-1.5 text-[11px] text-slate-300 pl-4 list-disc">
                   <li>
-                    <strong className="text-white">Chrome or Edge:</strong> Click the <strong className="text-emerald-400">Install icon</strong> in your browser's address bar (or click "Install Now").
+                    <strong className="text-white">Chrome or Edge:</strong> Click the{' '}
+                    <strong className="text-emerald-400">Install icon</strong> in your address bar (or click &quot;Install Now&quot; above).
                   </li>
                   <li>
-                    Creates a desktop icon on your <strong className="text-white">Windows Desktop</strong> and <strong className="text-white">Start Menu</strong> with isolated secure window.
+                    Launches AUREX in a standalone window from your Desktop and Start Menu.
                   </li>
                 </ul>
               </div>
@@ -176,7 +204,7 @@ export function PwaInstallPrompt() {
             <div className="mt-5 pt-4 border-t border-slate-800 flex items-center justify-between text-[11px] text-slate-400">
               <span className="flex items-center gap-1.5">
                 <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
-                Offline Support & High-Speed Cache Active
+                macOS Dock &amp; Windows Shortcut Ready
               </span>
               <button
                 type="button"

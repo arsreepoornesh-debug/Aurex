@@ -3,6 +3,7 @@ import prisma from '@/lib/prisma';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { canViewReports } from '@/lib/rbac';
+import { PACKAGE_CATEGORIES, PackageCategoryKey } from '@/lib/packages';
 
 export const dynamic = 'force-dynamic';
 
@@ -96,6 +97,56 @@ export async function GET(req: NextRequest) {
 
     const totalPendingBalance = pendingPackages.reduce((acc, p) => acc + p.balanceRemaining, 0);
 
+    // 6. Package Category Breakdown & Master Catalog Summary (GST Inclusive)
+    const [masterPackages, allClientPackages] = await Promise.all([
+      prisma.package.findMany({
+        orderBy: { createdAt: 'asc' },
+        include: { _count: { select: { clientPackages: true } } },
+      }),
+      prisma.clientPackage.findMany({
+        include: { client: { select: { name: true, clientId: true } } },
+      }),
+    ]);
+
+    const categoryKeys: PackageCategoryKey[] = [
+      'ANNUAL_MEMBERSHIP',
+      'SEMI_PRIVATE',
+      'PREMIUM',
+      'SENIOR_CITIZENS',
+      'WOMENS_GROUP',
+    ];
+
+    const packageBreakdown = categoryKeys.map((key) => {
+      const meta = PACKAGE_CATEGORIES[key];
+      const catClientPkgs = allClientPackages.filter((cp) => cp.serviceType === key);
+      const activeCount = catClientPkgs.filter((cp) => cp.status === 'ACTIVE').length;
+      const collected = allPayments
+        .filter((p) => !p.isRefund && p.clientPackage?.serviceType === key)
+        .reduce((sum, p) => sum + p.amount, 0);
+      const pending = catClientPkgs.reduce((sum, cp) => sum + (cp.balanceRemaining || 0), 0);
+
+      return {
+        category: key,
+        label: meta.label,
+        priceDisplay: meta.priceDisplay,
+        enrolledCount: catClientPkgs.length,
+        activeCount,
+        collectedRevenue: collected,
+        pendingBalance: pending,
+      };
+    });
+
+    const catalogSummary = masterPackages.map((pkg) => ({
+      id: pkg.id,
+      name: pkg.name,
+      serviceType: pkg.serviceType,
+      price: pkg.price,
+      sessionCount: pkg.sessionCount,
+      validityDays: pkg.validityDays,
+      enrolledCount: pkg._count.clientPackages,
+      gstInclusive: true,
+    }));
+
     return NextResponse.json({
       clientMetrics: {
         total: totalClients,
@@ -110,6 +161,8 @@ export async function GET(req: NextRequest) {
         totalPendingBalance,
         paymentMethodsBreakdown,
       },
+      packageBreakdown,
+      catalogSummary,
       slotUtilization,
       leadMetrics: {
         totalLeads: allLeads.length,

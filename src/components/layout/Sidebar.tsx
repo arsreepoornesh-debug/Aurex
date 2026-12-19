@@ -260,9 +260,10 @@ export function Sidebar() {
         <div className="p-3.5 border-b border-slate-800 flex items-center justify-between">
           <Link href="/dashboard" className="flex items-center gap-2.5 min-w-0">
             <img
-              src="/Aurex%20logo%201.png"
+              src="/aurex-logo.jpg"
               alt="AUREX Logo"
-              className="w-8 h-8 object-contain shrink-0 rounded-lg"
+              className="w-8 h-8 object-cover shrink-0 rounded-lg bg-black"
+              draggable={false}
             />
             {!collapsed && (
               <div className="truncate">

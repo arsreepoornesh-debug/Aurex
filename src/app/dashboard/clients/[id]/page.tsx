@@ -41,6 +41,7 @@ import {
 } from 'lucide-react';
 import { Header } from '@/components/layout/Header';
 import { formatCurrency, formatDate, formatDateTime } from '@/lib/utils';
+import { getPackageSessionLabel, getPackageValidityLabel, getServiceDisplayName } from '@/lib/packages';
 import { useSession } from 'next-auth/react';
 
 export default function ClientProfilePage() {
@@ -97,10 +98,10 @@ export default function ClientProfilePage() {
     name: '',
     serviceType: 'SEMI_PRIVATE',
     totalSessions: 12,
-    packageAmount: 24000,
-    amountPaid: 24000,
+    packageAmount: 8000,
+    amountPaid: 8000,
     balanceRemaining: 0,
-    validityDays: 90,
+    validityDays: 60,
   });
 
   // Payment Form
@@ -132,12 +133,13 @@ export default function ClientProfilePage() {
 
       const cData = await cRes.json();
       const pData = await pRes.json();
+      const pkgsList = Array.isArray(pData) ? pData : (pData?.packages || []);
 
       setClient(cData);
-      setMasterPackages(Array.isArray(pData) ? pData : []);
+      setMasterPackages(pkgsList);
 
-      if (pData.length > 0 && !packageForm.packageId) {
-        const first = pData[0];
+      if (pkgsList.length > 0 && !packageForm.packageId) {
+        const first = pkgsList[0];
         setPackageForm({
           packageId: first.id,
           name: first.name,
@@ -181,12 +183,20 @@ export default function ClientProfilePage() {
   async function handleAssignPackage(e: React.FormEvent) {
     e.preventDefault();
     try {
-      const res = await fetch(`/api/packages`, {
+      const res = await fetch(`/api/packages/assign`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           clientId: client.id,
-          ...packageForm,
+          packageId: packageForm.packageId,
+          name: packageForm.name,
+          serviceType: packageForm.serviceType,
+          totalSessions: packageForm.totalSessions,
+          packageAmount: packageForm.packageAmount,
+          pricePaid: packageForm.amountPaid,
+          amountPaid: packageForm.amountPaid,
+          balanceRemaining: packageForm.balanceRemaining,
+          validityDays: packageForm.validityDays,
         }),
       });
 
@@ -679,50 +689,94 @@ export default function ClientProfilePage() {
           </div>
         )}
 
-        {/* ================= TAB 2: SESSIONS ================= */}
+        {/* ================= TAB 2: SESSIONS & ATTENDANCE HISTORY ================= */}
         {activeTab === 'sessions' && (
-          <div className="clinical-card p-5">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-4">
-              All Booked & Completed Sessions ({client.bookings?.length || 0})
-            </h3>
+          <div className="clinical-card p-5 space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400">
+                Complete Attendance History ({client.bookings?.length || 0} Sessions)
+              </h3>
+              {activePackage && (
+                <span className="text-xs font-mono font-bold text-emerald-400 bg-emerald-500/10 border border-emerald-500/30 px-2.5 py-1 rounded-full">
+                  {activePackage.totalSessions === 0
+                    ? `Annual Membership • ${activePackage.sessionsUsed} Visits Logged`
+                    : `${activePackage.sessionsUsed} Completed • ${activePackage.sessionsRemaining} / ${activePackage.totalSessions} Remaining`}
+                </span>
+              )}
+            </div>
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
                   <tr className="border-b border-[#26354D] text-slate-400 font-bold uppercase tracking-wider">
-                    <th className="pb-3 pl-2">Session Date & Time</th>
-                    <th className="pb-3">Service</th>
-                    <th className="pb-3">Specialist</th>
-                    <th className="pb-3">Booking Status</th>
-                    <th className="pb-3 pr-2">Attendance</th>
+                    <th className="pb-3 pl-2">Date &amp; Slot</th>
+                    <th className="pb-3">Category</th>
+                    <th className="pb-3">Trainer</th>
+                    <th className="pb-3">Attendance Status</th>
+                    <th className="pb-3 text-center">Deducted</th>
+                    <th className="pb-3 pr-2 text-right">Remaining Sessions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#1F2C42]">
-                  {client.bookings?.map((b: any) => {
-                    const att = client.attendances?.find((a: any) => a.sessionId === b.sessionId);
-                    return (
-                      <tr key={b.id} className="hover:bg-slate-800/30 transition">
-                        <td className="py-3 pl-2 font-bold text-white">
-                          {formatDate(b.session?.date)} ({b.session?.startTime} - {b.session?.endTime})
-                        </td>
-                        <td className="py-3">
-                          <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-800 text-slate-300 border border-slate-700">
-                            {b.session?.serviceType?.replace('_', ' ')}
-                          </span>
-                        </td>
-                        <td className="py-3 text-slate-300">{b.session?.specialist?.name || 'Dr. Raghav Mehta'}</td>
-                        <td className="py-3">
-                          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
-                            {b.status}
-                          </span>
-                        </td>
-                        <td className="py-3 pr-2">
-                          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
-                            {att?.status || 'PRESENT'}
-                          </span>
-                        </td>
-                      </tr>
-                    );
-                  })}
+                  {!client.bookings || client.bookings.length === 0 ? (
+                    <tr>
+                      <td colSpan={6} className="py-8 text-center text-slate-500">
+                        No session attendance records logged for this client yet.
+                      </td>
+                    </tr>
+                  ) : (
+                    client.bookings.map((b: any) => {
+                      const att = client.attendances?.find((a: any) => a.sessionId === b.sessionId);
+                      const status = att?.status || 'PENDING';
+                      const linkedPkg =
+                        client.packages?.find((p: any) => p.id === b.clientPackageId) || activePackage;
+                      const badgeCls =
+                        status === 'PRESENT'
+                          ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30'
+                          : status === 'LATE_ARRIVAL'
+                          ? 'bg-amber-500/20 text-amber-300 border-amber-500/30'
+                          : status === 'ABSENT' || status === 'NO_SHOW'
+                          ? 'bg-rose-500/20 text-rose-300 border-rose-500/30'
+                          : status === 'RESCHEDULED'
+                          ? 'bg-blue-500/20 text-blue-300 border-blue-500/30'
+                          : 'bg-slate-800 text-slate-300 border-slate-700';
+
+                      return (
+                        <tr key={b.id} className="hover:bg-slate-800/30 transition">
+                          <td className="py-3 pl-2 font-bold text-white">
+                            {formatDate(b.session?.date)}
+                            <span className="block text-[10px] font-mono text-slate-400">
+                              {b.session?.startTime} – {b.session?.endTime}
+                            </span>
+                          </td>
+                          <td className="py-3">
+                            <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-800 text-slate-300 border border-slate-700">
+                              {getServiceDisplayName(b.session?.serviceType)}
+                            </span>
+                          </td>
+                          <td className="py-3 text-slate-300">{b.session?.specialist?.name || 'Unassigned'}</td>
+                          <td className="py-3">
+                            <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${badgeCls}`}>
+                              {status.replace('_', ' ')}
+                            </span>
+                          </td>
+                          <td className="py-3 text-center">
+                            {att?.sessionDeducted ? (
+                              <span className="text-emerald-400 font-bold text-[11px]">Yes (-1)</span>
+                            ) : (
+                              <span className="text-slate-500 text-[11px]">No</span>
+                            )}
+                          </td>
+                          <td className="py-3 pr-2 text-right font-mono font-bold text-slate-200">
+                            {linkedPkg
+                              ? linkedPkg.totalSessions === 0
+                                ? `Annual (${linkedPkg.sessionsUsed} visits)`
+                                : `${linkedPkg.sessionsRemaining} / ${linkedPkg.totalSessions} Left`
+                              : '—'}
+                          </td>
+                        </tr>
+                      );
+                    })
+                  )}
                 </tbody>
               </table>
             </div>
@@ -781,13 +835,15 @@ export default function ClientProfilePage() {
                     <div className="text-right">
                       <span className="text-[10px] text-slate-500 uppercase block">Sessions</span>
                       <span className="text-sm font-mono font-bold text-emerald-400">
-                        {pkg.sessionsRemaining} / {pkg.totalSessions} Left
+                        {pkg.serviceType === 'ANNUAL_MEMBERSHIP' && pkg.totalSessions === 0
+                          ? 'Annual (12 Mo)'
+                          : `${pkg.sessionsRemaining} / ${pkg.totalSessions} Left`}
                       </span>
                     </div>
                     <div className="text-right">
-                      <span className="text-[10px] text-slate-500 uppercase block">Amount</span>
+                      <span className="text-[10px] text-slate-500 uppercase block">Amount (GST Incl.)</span>
                       <span className="text-sm font-mono font-bold text-white">
-                        {formatCurrency(pkg.packageAmount || 24000)}
+                        {formatCurrency(pkg.packageAmount ?? pkg.pricePaid ?? 0)}
                       </span>
                     </div>
                   </div>
@@ -1008,16 +1064,33 @@ export default function ClientProfilePage() {
 
             <form onSubmit={handleAssignPackage} className="space-y-3">
               <div>
-                <label className="block text-xs font-semibold text-slate-400 mb-1">Select Catalog Package</label>
+                <label className="block text-xs font-semibold text-slate-400 mb-1">Select Catalog Package (GST Inclusive)</label>
                 <select
                   value={packageForm.packageId}
                   onChange={(e) => handleSelectMasterPackage(e.target.value)}
                   className="w-full bg-[#0B1120] border border-[#26354D] rounded-xl px-3 py-2 text-xs text-white"
                 >
                   {masterPackages.map((p) => (
-                    <option key={p.id} value={p.id}>{p.name} (₹{p.price})</option>
+                    <option key={p.id} value={p.id}>
+                      {p.name} — ₹{p.price.toLocaleString('en-IN')} ({getPackageValidityLabel(p.serviceType, p.validityDays)})
+                    </option>
                   ))}
                 </select>
+              </div>
+
+              <div className="p-2.5 rounded-xl bg-slate-900/80 border border-slate-800 text-[11px] text-slate-300 space-y-1">
+                <div className="flex justify-between">
+                  <span className="text-slate-400">Category:</span>
+                  <span className="font-bold text-emerald-400">{getServiceDisplayName(packageForm.serviceType)}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-slate-400">Allocation:</span>
+                  <span className="font-semibold text-white">{getPackageSessionLabel(packageForm.serviceType, packageForm.totalSessions)}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-slate-400">Validity:</span>
+                  <span className="font-semibold text-white">{getPackageValidityLabel(packageForm.serviceType, packageForm.validityDays)}</span>
+                </div>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
@@ -1025,18 +1098,55 @@ export default function ClientProfilePage() {
                   <label className="block text-xs font-semibold text-slate-400 mb-1">Sessions</label>
                   <input
                     type="number"
+                    min={0}
                     value={packageForm.totalSessions}
                     onChange={(e) => setPackageForm({ ...packageForm, totalSessions: Number(e.target.value) })}
                     className="w-full bg-[#0B1120] border border-[#26354D] rounded-xl px-3 py-2 text-xs text-white"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-400 mb-1">Price (₹)</label>
+                  <label className="block text-xs font-semibold text-slate-400 mb-1">Validity (Days)</label>
+                  <input
+                    type="number"
+                    min={1}
+                    value={packageForm.validityDays}
+                    onChange={(e) => setPackageForm({ ...packageForm, validityDays: Number(e.target.value) })}
+                    className="w-full bg-[#0B1120] border border-[#26354D] rounded-xl px-3 py-2 text-xs text-white"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-semibold text-slate-400 mb-1">Package Price (₹ GST Incl.)</label>
                   <input
                     type="number"
                     value={packageForm.packageAmount}
-                    onChange={(e) => setPackageForm({ ...packageForm, packageAmount: Number(e.target.value) })}
+                    onChange={(e) => {
+                      const amt = Number(e.target.value);
+                      setPackageForm({
+                        ...packageForm,
+                        packageAmount: amt,
+                        balanceRemaining: Math.max(0, amt - packageForm.amountPaid),
+                      });
+                    }}
                     className="w-full bg-[#0B1120] border border-[#26354D] rounded-xl px-3 py-2 text-xs text-white"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-slate-400 mb-1">Amount Paid (₹)</label>
+                  <input
+                    type="number"
+                    value={packageForm.amountPaid}
+                    onChange={(e) => {
+                      const paid = Number(e.target.value);
+                      setPackageForm({
+                        ...packageForm,
+                        amountPaid: paid,
+                        balanceRemaining: Math.max(0, packageForm.packageAmount - paid),
+                      });
+                    }}
+                    className="w-full bg-[#0B1120] border border-[#26354D] rounded-xl px-3 py-2 text-xs text-emerald-400"
                   />
                 </div>
               </div>
@@ -1236,7 +1346,7 @@ export default function ClientProfilePage() {
                   type="number"
                   value={paymentForm.amount}
                   onChange={(e) => setPaymentForm({ ...paymentForm, amount: e.target.value })}
-                  placeholder="24000"
+                  placeholder="8000"
                   required
                   className="w-full bg-[#0B1120] border border-[#26354D] rounded-xl px-3 py-2 text-xs text-white"
                 />

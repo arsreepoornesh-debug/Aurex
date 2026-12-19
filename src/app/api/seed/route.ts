@@ -84,25 +84,80 @@ export async function POST(req: NextRequest) {
       },
     });
 
-    // 4. Create Master Packages
+    // 4. Create Master Packages (All prices GST-inclusive)
+    const pkgAnnual = await prisma.package.create({
+      data: {
+        name: 'Annual Membership (12 Months)',
+        serviceType: 'ANNUAL_MEMBERSHIP',
+        sessionCount: 0,
+        price: 17500,
+        validityDays: 365,
+        active: true,
+      },
+    });
+
     const pkgSemi12 = await prisma.package.create({
       data: {
-        name: 'Semi-Private Clinical Package (12 Sessions)',
+        name: 'Semi-Private Training (12 Sessions)',
         serviceType: 'SEMI_PRIVATE',
         sessionCount: 12,
-        price: 24000,
+        price: 8000,
         validityDays: 60,
+        active: true,
+      },
+    });
+
+    await prisma.package.create({
+      data: {
+        name: 'Semi-Private Training (20 Sessions)',
+        serviceType: 'SEMI_PRIVATE',
+        sessionCount: 20,
+        price: 12000,
+        validityDays: 90,
         active: true,
       },
     });
 
     const pkgPrem12 = await prisma.package.create({
       data: {
-        name: 'Premium 1:1 Medical Fitness (12 Sessions)',
+        name: 'One-on-One Personal Training (12 Sessions)',
         serviceType: 'PREMIUM',
         sessionCount: 12,
-        price: 48000,
+        price: 12000,
         validityDays: 60,
+        active: true,
+      },
+    });
+
+    await prisma.package.create({
+      data: {
+        name: 'One-on-One Personal Training (20 Sessions)',
+        serviceType: 'PREMIUM',
+        sessionCount: 20,
+        price: 18000,
+        validityDays: 90,
+        active: true,
+      },
+    });
+
+    await prisma.package.create({
+      data: {
+        name: 'Senior Citizens Group Program (2 Sessions/Week)',
+        serviceType: 'SENIOR_CITIZENS',
+        sessionCount: 8,
+        price: 6000,
+        validityDays: 30,
+        active: true,
+      },
+    });
+
+    await prisma.package.create({
+      data: {
+        name: "Women's Group Program (3 Sessions/Week)",
+        serviceType: 'WOMENS_GROUP',
+        sessionCount: 12,
+        price: 7500,
+        validityDays: 30,
         active: true,
       },
     });
@@ -176,7 +231,7 @@ export async function POST(req: NextRequest) {
       },
     });
 
-    // Assign Package to Puneesh: Semi-Private 12 Sessions
+    // Assign Package to Puneesh: Semi-Private 12 Sessions (₹8,000 GST Inclusive)
     const puneeshPackage = await prisma.clientPackage.create({
       data: {
         clientId: puneesh.id,
@@ -186,7 +241,9 @@ export async function POST(req: NextRequest) {
         totalSessions: 12,
         sessionsUsed: 0,
         sessionsRemaining: 12,
-        pricePaid: 24000,
+        packageAmount: 8000,
+        amountPaid: 8000,
+        pricePaid: 8000,
         balanceRemaining: 0,
         startDate: today,
         expiryDate: sixtyDaysFromNow,
@@ -199,13 +256,15 @@ export async function POST(req: NextRequest) {
       data: {
         clientId: puneesh.id,
         clientPackageId: puneeshPackage.id,
-        amount: 24000,
+        packageAmount: 8000,
+        amountPaid: 8000,
+        amount: 8000,
         balanceRemaining: 0,
         paymentDate: today,
         paymentMethod: 'UPI',
         invoiceNumber: 'INV-AUR-2026-0001',
         status: 'PAID',
-        notes: 'Initial 12-Session Semi-Private payment via UPI Ref: 4892749219',
+        notes: 'Initial 12-Session Semi-Private payment (GST Inclusive) via UPI Ref: 4892749219',
       },
     });
 
@@ -264,7 +323,9 @@ export async function POST(req: NextRequest) {
         totalSessions: 12,
         sessionsUsed: 10,
         sessionsRemaining: 2,
-        pricePaid: 24000,
+        packageAmount: 8000,
+        amountPaid: 8000,
+        pricePaid: 8000,
         balanceRemaining: 0,
         startDate: new Date(today.getTime() - 55 * 24 * 60 * 60 * 1000),
         expiryDate: fiveDaysFromNow,

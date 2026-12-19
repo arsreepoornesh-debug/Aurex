@@ -51,14 +51,20 @@ export function generateInvoiceNumber(counter: number = 1): string {
 export function getServiceMaxCapacity(serviceType: string): number {
   switch (serviceType) {
     case 'SEMI_PRIVATE':
-      return 4;
+      return 6;
     case 'PREMIUM':
       return 1;
+    case 'SENIOR_CITIZENS':
+      return 8;
+    case 'WOMENS_GROUP':
+      return 8;
+    case 'ANNUAL_MEMBERSHIP':
+      return 6;
     case 'ASSESSMENT':
       return 1;
     case 'CONSULTATION':
       return 1;
     default:
-      return 4;
+      return 6;
   }
 }

@@ -335,8 +335,11 @@ export default function NewInquiryPage() {
                   onChange={(e) => setService(e.target.value)}
                   className="w-full bg-slate-50 border border-slate-300 rounded px-3 py-2 text-xs text-slate-900 focus:bg-white focus:border-blue-500 outline-none transition"
                 >
-                  <option value="AUREX Semi-Private">AUREX Semi-Private</option>
-                  <option value="AUREX Premium (1:1)">AUREX Premium (1:1)</option>
+                  <option value="Annual Membership (₹17,500)">Annual Membership (₹17,500)</option>
+                  <option value="AUREX Semi-Private">Semi-Private Training (₹8k / ₹12k)</option>
+                  <option value="AUREX One-on-One Personal Training">One-on-One Personal Training (₹12k / ₹18k)</option>
+                  <option value="Senior Citizens Group Program (₹6,000)">Senior Citizens Group Program (₹6,000)</option>
+                  <option value="Women's Group Program (₹7,500)">Women&apos;s Group Program (₹7,500)</option>
                   <option value="Clinical Assessment">Clinical Assessment</option>
                   <option value="Consultation">Doctor Consultation</option>
                 </select>
