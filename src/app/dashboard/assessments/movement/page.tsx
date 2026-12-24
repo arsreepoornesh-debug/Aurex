@@ -296,23 +296,28 @@ export default function MovementAssessmentPage() {
   };
 
   const updateBilateral = (id: string, side: 'right' | 'left', patch: Partial<BilateralSide>) => {
-    setData(prev => ({
-      ...prev,
-      [exercise]: {
-        ...prev[exercise],
+    setData(prev => {
+      const next: any = { ...prev };
+      next[exercise] = {
+        ...next[exercise],
         findings: {
-          ...prev[exercise].findings,
-          [id]: { ...prev[exercise].findings[id], [side]: { ...prev[exercise].findings[id][side], ...patch } },
+          ...next[exercise].findings,
+          [id]: { ...next[exercise].findings[id], [side]: { ...next[exercise].findings[id][side], ...patch } },
         },
-      },
-    }));
+      };
+      return next;
+    });
   };
 
   const updateBilateralComment = (id: string, comment: string) => {
-    setData(prev => ({
-      ...prev,
-      [exercise]: { ...prev[exercise], findings: { ...prev[exercise].findings, [id]: { ...prev[exercise].findings[id], comment } } },
-    }));
+    setData(prev => {
+      const next: any = { ...prev };
+      next[exercise] = {
+        ...next[exercise],
+        findings: { ...next[exercise].findings, [id]: { ...next[exercise].findings[id], comment } },
+      };
+      return next;
+    });
   };
 
   const markUnscoredNormal = () => {
@@ -335,7 +340,9 @@ export default function MovementAssessmentPage() {
             left: row.left.finding === null ? { finding: 'NORMAL', pain: false } : row.left,
           };
         });
-        return { ...prev, [exercise]: { ...prev[exercise], findings } };
+        const next: any = { ...prev };
+        next[exercise] = { ...next[exercise], findings };
+        return next;
       });
     }
   };
@@ -523,7 +530,11 @@ export default function MovementAssessmentPage() {
                 <PerformanceRecord
                   title={exerciseTitle}
                   value={current.performance}
-                  onChange={next => setData(prev => ({ ...prev, [exercise]: { ...prev[exercise], performance: next } }))}
+                  onChange={next => setData(prev => {
+                    const updated: any = { ...prev };
+                    updated[exercise] = { ...updated[exercise], performance: next };
+                    return updated;
+                  })}
                 />
 
                 <div className="mt-6 flex flex-col-reverse items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-4 sm:flex-row">
