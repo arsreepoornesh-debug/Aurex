@@ -347,6 +347,14 @@ export default function AssessmentsPage() {
                       <td className="py-3 px-3 text-slate-600 max-w-xs truncate">{focus}</td>
                       <td className="py-3 px-3 text-right">
                         <div className="flex items-center justify-end gap-1.5">
+                          {a.type === 'MOVEMENT_ASSESSMENT' && (
+                            <Link
+                              href={`/dashboard/assessments/movement?id=${a.id}`}
+                              className="px-2.5 py-1 rounded bg-[#183650] hover:bg-[#244d6d] text-white text-[11px] font-bold shadow-sm transition"
+                            >
+                              Edit Findings
+                            </Link>
+                          )}
                           <Link
                             href={`/dashboard/assessments/${a.id}`}
                             className="px-2.5 py-1 rounded bg-[#10b981] hover:bg-emerald-600 text-white text-[11px] font-bold shadow-sm transition"
