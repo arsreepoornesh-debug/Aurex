@@ -83,6 +83,7 @@ export async function POST(req: NextRequest) {
       referralSource,
       status,
       assignedSpecialistId,
+      assignedSpecialistName,
       category,
       slotBookingDate,
     } = body;
@@ -109,6 +110,7 @@ export async function POST(req: NextRequest) {
         referralSource: referralSource || 'Walk-in',
         status: status || 'ACTIVE',
         assignedSpecialistId: assignedSpecialistId || null,
+        assignedSpecialistName: assignedSpecialistName?.trim() || null,
         category: category || 'SEMI_PRIVATE',
         slotBookingDate: slotBookingDate ? new Date(slotBookingDate) : null,
       },
