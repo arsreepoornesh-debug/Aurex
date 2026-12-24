@@ -149,13 +149,22 @@ export default function AssessmentsPage() {
           </p>
         </div>
 
-        <Link
-          href="/dashboard/assessments/new"
-          className="flex items-center gap-1.5 px-3.5 py-1.5 rounded bg-[#10b981] hover:bg-emerald-600 text-white text-xs font-bold shadow-sm transition"
-        >
-          <PlusCircle className="w-4 h-4" />
-          <span>+ Fill Assessment Form</span>
-        </Link>
+        <div className="flex flex-wrap items-center gap-2">
+          <Link
+            href="/dashboard/assessments/movement"
+            className="flex items-center gap-1.5 px-3.5 py-2 rounded bg-[#183650] hover:bg-[#244d6d] text-white text-xs font-bold shadow-sm transition"
+          >
+            <Activity className="w-4 h-4" />
+            <span>Movement Assessment</span>
+          </Link>
+          <Link
+            href="/dashboard/assessments/new"
+            className="flex items-center gap-1.5 px-3.5 py-2 rounded bg-[#10b981] hover:bg-emerald-600 text-white text-xs font-bold shadow-sm transition"
+          >
+            <PlusCircle className="w-4 h-4" />
+            <span>+ Fill Assessment Form</span>
+          </Link>
+        </div>
       </div>
 
       {/* 1. CLINICAL FORM TEMPLATES QUICK LAUNCHER */}
