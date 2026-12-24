@@ -2,6 +2,7 @@ import { NextAuthOptions } from 'next-auth';
 import CredentialsProvider from 'next-auth/providers/credentials';
 import bcrypt from 'bcryptjs';
 import prisma from './prisma';
+import { getToken } from 'next-auth/jwt';
 
 export const authOptions: NextAuthOptions = {
   session: {
@@ -9,6 +10,45 @@ export const authOptions: NextAuthOptions = {
     maxAge: 30 * 24 * 60 * 60, // 30 days
   },
   providers: [
+    CredentialsProvider({
+      id: 'owner-role-switch',
+      name: 'Owner Role Switch',
+      credentials: {
+        targetRole: { label: 'Target role', type: 'text' },
+      },
+      async authorize(credentials, req) {
+        const secret = process.env.NEXTAUTH_SECRET || 'aurex-clinical-exercise-super-secret-key-2026';
+        const currentToken = await getToken({ req: req as any, secret });
+        if (currentToken?.role !== 'OWNER') {
+          throw new Error('Only an authenticated Owner can switch roles without a password');
+        }
+
+        const targetRole = credentials?.targetRole;
+        if (targetRole !== 'MANAGER' && targetRole !== 'RECEPTIONIST') {
+          throw new Error('Invalid target role');
+        }
+
+        const targetEmail = targetRole === 'MANAGER'
+          ? 'manager@aurex.com'
+          : 'receptionist@aurex.com';
+        const targetUser = await prisma.user.findUnique({
+          where: { email: targetEmail },
+        });
+
+        if (!targetUser || !targetUser.active || targetUser.role !== targetRole) {
+          throw new Error('Target role account is unavailable');
+        }
+
+        return {
+          id: targetUser.id,
+          name: targetUser.name,
+          email: targetUser.email,
+          role: targetUser.role,
+          specialistId: targetUser.specialistId,
+          clientId: targetUser.clientId,
+        } as any;
+      },
+    }),
     CredentialsProvider({
       name: 'Credentials',
       credentials: {
