@@ -186,30 +186,26 @@ export function Sidebar() {
     RECEPTIONIST: 'receptionist@aurex.com',
   };
 
-  const defaultPasswords: Record<string, string> = {
-    OWNER: 'AurexOwner@2026',
-    MANAGER: 'AurexManager@2026',
-    RECEPTIONIST: 'AurexRecp@2026',
-  };
+  async function handleRoleClick(targetRole: string) {
+    if (targetRole === userRole || isAuthenticating) return;
 
-  function handleRoleClick(targetRole: string) {
-    if (targetRole === userRole) return;
-
-    // IF CURRENT USER IS OWNER: can switch to any role without password!
-    if (userRole === 'OWNER') {
-      const email = roleEmails[targetRole] || 'receptionist@aurex.com';
-      const pass = defaultPasswords[targetRole] || 'AurexRecp@2026';
-      signIn('credentials', {
-        email,
-        password: pass,
+    // The server verifies the active session is an Owner before allowing this switch.
+    if (userRole === 'OWNER' && (targetRole === 'MANAGER' || targetRole === 'RECEPTIONIST')) {
+      setIsAuthenticating(true);
+      const res = await signIn('owner-role-switch', {
+        targetRole,
         redirect: false,
-      }).then(() => {
-        window.location.reload();
       });
+      if (res?.error) {
+        setIsAuthenticating(false);
+        setPasswordError('Unable to switch role. Please sign in again.');
+        return;
+      }
+      window.location.reload();
       return;
     }
 
-    // IF CURRENT USER IS MANAGER OR RECEPTIONIST: must enter target role's password!
+    // Manager and Receptionist must authenticate as the target role.
     setPendingRole(targetRole);
     setPasswordInput('');
     setPasswordError('');
