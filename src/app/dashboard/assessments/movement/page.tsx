@@ -100,18 +100,19 @@ function parseMovement(value: unknown) {
   try {
     const parsed = typeof value === 'string' ? JSON.parse(value) : value;
     const blank = blankData();
+    const source = (parsed as any)?.movementAssessment ?? parsed;
     return {
       gait: {
-        findings: { ...blank.gait.findings, ...(parsed as any)?.gait?.findings },
-        performance: { ...blank.gait.performance, ...(parsed as any)?.gait?.performance },
+        findings: { ...blank.gait.findings, ...source?.gait?.findings },
+        performance: { ...blank.gait.performance, ...source?.gait?.performance },
       },
       singleLeg: {
-        findings: { ...blank.singleLeg.findings, ...(parsed as any)?.singleLeg?.findings },
-        performance: { ...blank.singleLeg.performance, ...(parsed as any)?.singleLeg?.performance },
+        findings: { ...blank.singleLeg.findings, ...source?.singleLeg?.findings },
+        performance: { ...blank.singleLeg.performance, ...source?.singleLeg?.performance },
       },
       splitSquat: {
-        findings: { ...blank.splitSquat.findings, ...(parsed as any)?.splitSquat?.findings },
-        performance: { ...blank.splitSquat.performance, ...(parsed as any)?.splitSquat?.performance },
+        findings: { ...blank.splitSquat.findings, ...source?.splitSquat?.findings },
+        performance: { ...blank.splitSquat.performance, ...source?.splitSquat?.performance },
       },
     };
   } catch {
@@ -325,7 +326,7 @@ export default function MovementAssessmentPage() {
       setData(prev => {
         const findings = { ...prev.gait.findings };
         allRows.forEach(item => {
-          if (findings[item.id].finding === null) findings[item.id] = { ...findings[item.id], finding: 'NORMAL', side: null, pain: false };
+          if (findings[item.id].finding === null) findings[item.id] = { ...findings[item.id], finding: 'NORMAL', side: null };
         });
         return { ...prev, gait: { ...prev.gait, findings } };
       });
@@ -336,8 +337,8 @@ export default function MovementAssessmentPage() {
           const row = findings[item.id];
           findings[item.id] = {
             ...row,
-            right: row.right.finding === null ? { finding: 'NORMAL', pain: false } : row.right,
-            left: row.left.finding === null ? { finding: 'NORMAL', pain: false } : row.left,
+            right: row.right.finding === null ? { ...row.right, finding: 'NORMAL' } : row.right,
+            left: row.left.finding === null ? { ...row.left, finding: 'NORMAL' } : row.left,
           };
         });
         const next: any = { ...prev };
@@ -396,12 +397,15 @@ export default function MovementAssessmentPage() {
           <div className="px-3 py-5">
             <p className="px-3 pb-3 text-xs font-semibold text-slate-500">Client &amp; session</p>
             <div className="space-y-1">
+              <button type="button" disabled className="w-full cursor-not-allowed rounded-md px-3 py-3 text-left text-sm text-slate-400">1. Overhead squat</button>
+              <button type="button" onClick={() => updateExercise('singleLeg')} className={`w-full rounded-md px-3 py-3 text-left text-sm transition ${exercise !== 'gait' ? 'bg-[#183650] font-semibold text-white' : 'text-slate-600 hover:bg-slate-50'}`}>2. Single-leg / split</button>
               <button type="button" onClick={() => updateExercise('gait')} className={`w-full rounded-md px-3 py-3 text-left text-sm transition ${exercise === 'gait' ? 'bg-[#183650] font-semibold text-white' : 'text-slate-600 hover:bg-slate-50'}`}>3. Gait</button>
-              <button type="button" onClick={() => updateExercise('singleLeg')} className={`w-full rounded-md px-3 py-3 text-left text-sm transition ${exercise === 'singleLeg' ? 'bg-[#183650] font-semibold text-white' : 'text-slate-600 hover:bg-slate-50'}`}>2. Single-leg / split</button>
+              <button type="button" disabled className="w-full cursor-not-allowed rounded-md px-3 py-3 text-left text-sm text-slate-400">4. Other functional</button>
             </div>
             <div className="mt-5 border-t border-slate-100 pt-4">
               <p className="px-3 text-[11px] text-slate-400">Other assessment modules remain available from the main dashboard.</p>
-              <Link href="/dashboard/assessments" className="mt-3 block rounded-md px-3 py-2.5 text-sm text-slate-600 hover:bg-slate-50">Report &amp; saved assessments</Link>
+              <Link href="/dashboard/assessments" className="mt-3 block rounded-md px-3 py-2.5 text-sm text-slate-600 hover:bg-slate-50">Report</Link>
+              <Link href="/dashboard/assessments" className="block rounded-md px-3 py-2.5 text-sm text-slate-600 hover:bg-slate-50">Saved &amp; compare</Link>
             </div>
           </div>
           <div className="mt-auto border-t border-slate-100 p-4">
