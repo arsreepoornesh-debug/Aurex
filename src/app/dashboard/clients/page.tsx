@@ -54,6 +54,7 @@ export default function ClientsPage() {
     referralSource: 'Doctor Referral',
     status: 'ACTIVE',
     assignedSpecialistId: '',
+    assignedSpecialistName: '',
     category: 'SEMI_PRIVATE',
     slotBookingDate: '',
   });
@@ -110,6 +111,7 @@ export default function ClientsPage() {
           referralSource: 'Doctor Referral',
           status: 'ACTIVE',
           assignedSpecialistId: '',
+          assignedSpecialistName: '',
           category: 'SEMI_PRIVATE',
           slotBookingDate: '',
         });
@@ -492,7 +494,7 @@ export default function ClientsPage() {
                         </span>
                       </td>
                       <td className="py-3 px-3 text-slate-700 font-medium">
-                        {client.assignedSpecialist?.name || 'Unassigned'}
+                        {client.assignedSpecialist?.name || client.assignedSpecialistName || 'None'}
                       </td>
                       <td className="py-3 px-3 text-right">
                         <div className="flex items-center justify-end gap-1.5">
@@ -808,18 +810,13 @@ export default function ClientsPage() {
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1">Assign Specialist</label>
-                  <select
-                    value={clientForm.assignedSpecialistId}
-                    onChange={(e) => setClientForm({ ...clientForm, assignedSpecialistId: e.target.value })}
+                  <input
+                    type="text"
+                    value={clientForm.assignedSpecialistName}
+                    onChange={(e) => setClientForm({ ...clientForm, assignedSpecialistName: e.target.value, assignedSpecialistId: '' })}
+                    placeholder="Enter specialist name (leave blank for None)"
                     className="w-full bg-slate-50 border border-slate-300 rounded p-2 text-xs text-slate-900 focus:bg-white focus:border-blue-500 outline-none"
-                  >
-                    <option value="">-- Unassigned --</option>
-                    {specialists.map((s) => (
-                      <option key={s.id} value={s.id}>
-                        {s.name} ({s.specialization})
-                      </option>
-                    ))}
-                  </select>
+                  />
                 </div>
               </div>
 
