@@ -65,6 +65,7 @@ model Client {
   category              String          @default("SEMI_PRIVATE") // ANNUAL_MEMBERSHIP, SEMI_PRIVATE, PREMIUM, SENIOR_CITIZENS, WOMENS_GROUP
   slotBookingDate       DateTime?       // Preferred slot start date selected during registration
   assignedSpecialistId  String?
+  assignedSpecialistName String?
   assignedSpecialist    Specialist?     @relation(fields: [assignedSpecialistId], references: [id])
   photo                 String?
   userId                String?         @unique
