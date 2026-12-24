@@ -101,3 +101,45 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Failed to create assessment' }, { status: 500 });
   }
 }
+
+
+export async function PUT(req: NextRequest) {
+  try {
+    const session = await getServerSession(authOptions);
+    if (!session?.user) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
+    const body = await req.json();
+    const { assessmentId, specialistId, assessmentDate, functionalMovement } = body;
+
+    if (!assessmentId) {
+      return NextResponse.json({ error: 'Assessment ID is required' }, { status: 400 });
+    }
+
+    const existing = await prisma.assessment.findUnique({ where: { id: assessmentId } });
+    if (!existing) {
+      return NextResponse.json({ error: 'Assessment not found' }, { status: 404 });
+    }
+
+    const assessment = await prisma.assessment.update({
+      where: { id: assessmentId },
+      data: {
+        specialistId: specialistId || null,
+        assessmentDate: assessmentDate ? new Date(assessmentDate) : existing.assessmentDate,
+        functionalMovement: typeof functionalMovement === 'object'
+          ? JSON.stringify(functionalMovement)
+          : functionalMovement,
+      },
+      include: {
+        client: true,
+        specialist: true,
+      },
+    });
+
+    return NextResponse.json(assessment);
+  } catch (err: any) {
+    console.error('Error updating movement assessment:', err);
+    return NextResponse.json({ error: 'Failed to update assessment' }, { status: 500 });
+  }
+}
