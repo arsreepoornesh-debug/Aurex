@@ -41,25 +41,6 @@ export default function LoginPage() {
     }
   }
 
-  function handleQuickLogin(userEmail: string, userPass: string) {
-    setEmail(userEmail);
-    setPassword(userPass);
-    setError('');
-    setLoading(true);
-
-    signIn('credentials', {
-      email: userEmail,
-      password: userPass,
-      redirect: false,
-    }).then(async (res) => {
-      if (res?.error) {
-        setError(res.error);
-        setLoading(false);
-      } else {
-        await handleLoginSuccess();
-      }
-    });
-  }
 
   return (
     <div className="min-h-screen bg-[#070B14] flex flex-col justify-center items-center p-4 relative overflow-hidden">
@@ -153,40 +134,6 @@ export default function LoginPage() {
             </button>
           </form>
 
-          {/* Quick 1-Click Role Login for 3 Authorized Roles */}
-          <div className="mt-8 pt-6 border-t border-slate-800">
-            <p className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3 text-center">
-              Authorized Credentials (3 System Roles)
-            </p>
-            <div className="grid grid-cols-3 gap-2">
-              <button
-                type="button"
-                onClick={() => handleQuickLogin('owner@aurex.com', 'AurexOwner@2026')}
-                className="p-2.5 rounded-xl bg-emerald-950/40 border border-emerald-700/50 hover:bg-emerald-900/60 text-emerald-300 text-xs font-medium transition text-center flex flex-col items-center justify-center"
-              >
-                <span className="font-bold">Owner</span>
-                <span className="text-[10px] text-emerald-400/80">Full Control</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => handleQuickLogin('manager@aurex.com', 'AurexManager@2026')}
-                className="p-2.5 rounded-xl bg-blue-950/40 border border-blue-700/50 hover:bg-blue-900/60 text-blue-300 text-xs font-medium transition text-center flex flex-col items-center justify-center"
-              >
-                <span className="font-bold">Manager</span>
-                <span className="text-[10px] text-blue-400/80">Operations</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => handleQuickLogin('receptionist@aurex.com', 'AurexRecp@2026')}
-                className="p-2.5 rounded-xl bg-amber-950/40 border border-amber-700/50 hover:bg-amber-900/60 text-amber-300 text-xs font-medium transition text-center flex flex-col items-center justify-center"
-              >
-                <span className="font-bold">Receptionist</span>
-                <span className="text-[10px] text-amber-400/80">Front Desk</span>
-              </button>
-            </div>
-          </div>
         </div>
 
         {/* Security Footer Notice */}
